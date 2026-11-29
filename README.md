@@ -1,0 +1,80 @@
+# Sonara templates
+
+The official workflow templates of **Sonara Flow**, the automation engine of [Sonara](https://github.com/Open-Sonara/Sonara), the self-hosted music platform. Each template is a workflow file (`.sonara-flow.json`) to start from: using one in Sonara makes your own copy, switched off, so you can look it over, fill in what it asks for (a playlist, a Discord webhook…), then publish and turn it on.
+
+## The templates
+
+| Template | File | Scope | What it does |
+|----------|------|-------|--------------|
+| Organize new music | [`organize-new-music.sonara-flow.json`](workflows/organize-new-music.sonara-flow.json) | system | When a track arrives through the Inbox or a download: identify it, fill in its details, and file it into the library's folder layout (after you allow it to move files). Possible duplicates go to manual review instead. |
+| Find missing originals | [`find-missing-originals.sonara-flow.json`](workflows/find-missing-originals.sonara-flow.json) | personal | When a cover, remix or nightcore version is imported without its original: search the music services and, after you approve, request the original from an authorized source. |
+| Add new tracks of a genre to a playlist | [`genre-playlist.sonara-flow.json`](workflows/genre-playlist.sonara-flow.json) | personal | New tracks with one of your genres or moods go to a playlist you choose. |
+| Discoveries from your likes | [`discoveries-from-likes.sonara-flow.json`](workflows/discoveries-from-likes.sonara-flow.json) | personal | Each like adds five tracks like it from the library to your “Discoveries” playlist. |
+| Review tracks you keep skipping | [`skipped-tracks-review.sonara-flow.json`](workflows/skipped-tracks-review.sonara-flow.json) | personal | The third skip makes Sonara recommend a track less and puts it in a playlist to review. |
+| Pause downloads when disk space runs low | [`low-disk-space.sonara-flow.json`](workflows/low-disk-space.sonara-flow.json) | system | When storage runs low, pause the acquisition queue and alert the administrators. |
+| Find the music video of tracks you like | [`music-video-on-like.sonara-flow.json`](workflows/music-video-on-like.sonara-flow.json) | personal | Liking a track without a video searches for its official video and, if you approve, downloads it from an authorized source. |
+| Discord summary after a playlist sync | [`playlist-sync-discord.sonara-flow.json`](workflows/playlist-sync-discord.sonara-flow.json) | personal | When a monitored playlist syncs with changes, post a summary to a Discord webhook. |
+| Weekly library maintenance | [`weekly-library-maintenance.sonara-flow.json`](workflows/weekly-library-maintenance.sonara-flow.json) | system | Every Sunday night: scan the libraries, check the files, send the administrators a report and alert them about problems. |
+
+System templates are for people who manage Flow (`flow.manage`); for anyone else Sonara imports them as personal workflows when their steps allow it.
+
+**Node types they use** (Sonara's node catalogue, `GET /api/v1/flow/nodes`):
+
+| Template | Triggers | Logic | Actions |
+|----------|----------|-------|---------|
+| Organize new music | `trigger.track.imported` | `logic.if` | `action.library.identify`, `action.library.enrich`, `action.library.organize`, `action.notify.request_review` |
+| Find missing originals | `trigger.track.original_missing` | `logic.if`, `logic.approval` | `action.discover.find_original`, `action.acquisition.queue`, `action.notify.in_app` |
+| Genre playlist | `trigger.track.imported` | `logic.if` | `action.playlist.add_track` |
+| Discoveries from your likes | `trigger.track.liked` | `logic.if`, `logic.foreach` | `action.discover.similar_tracks`, `action.playlist.create`, `action.playlist.add_track` |
+| Skipped tracks | `trigger.playback.skipped` | `logic.if` | `action.system.discovery_feedback`, `action.playlist.add_track` |
+| Low disk space | `trigger.storage.threshold_reached` | | `action.acquisition.pause_queue`, `action.notify.admin_alert` |
+| Music video on like | `trigger.track.liked` | `logic.if`, `logic.approval` | `action.discover.find_videos`, `action.acquisition.queue` |
+| Discord sync summary | `trigger.playlist.sync_completed` | | `action.notify.discord` |
+| Weekly maintenance | `trigger.schedule` | `logic.if` | `action.library.scan`, `action.system.verify_integrity`, `action.system.library_report`, `action.notify.admin_alert` |
+
+Condition fields: `track.genre`, `track.mood`, `track.has_duplicates`, `track.has_music_video`, `listening.skip_count`, and expressions on step outputs (`expr:nodes.<id>.count`).
+
+## How they reach Sonara
+
+Sonara lists workflow templates from the [Sonara registry](https://github.com/Open-Sonara/Sonara-Registry) it reads (`SONARA_REGISTRY_URL`): Flow → New → Templates, or `GET /api/v1/flow/templates`. The registry's build script copies the templates listed in [`templates.json`](templates.json) from a checkout of this repository:
+
+```bash
+cd Sonara-Registry
+python scripts/build_registry.py --workflows ../Sonara-Templates --key <official key>
+```
+
+Each file becomes the `content` of a registry template of kind `workflow` (its `tags` and the file's `requires` go into the registry entry), released for its `version` and signed with the official key, so Sonara shows it as official and checks its checksum and signature before anyone uses it. Changing a template means bumping its `version`: the build refuses a changed file with an old version.
+
+You can also import a file directly: Flow → Import in Sonara, or `POST /api/v1/flow/import`. Imported workflows never run before you review, publish and turn them on.
+
+## The file format
+
+A workflow file is what Sonara exports (contract in [FLOW.md](https://github.com/Open-Sonara/Sonara-Docs/blob/main/FLOW.md)):
+
+```json
+{"format": "sonara-flow", "format_version": 1, "name": "…", "description": "…", "version": "1.0.0",
+ "author": "…", "min_sonara": "1.1.0", "scope": "personal",
+ "graph": {"schema": 1, "nodes": [], "edges": [], "groups": [], "notes": [], "variables": []},
+ "options": {}, "requires": {"permissions": [], "modules": []},
+ "needs_setup": [{"node_id": "add", "field": "playlist_id"}]}
+```
+
+`needs_setup` lists what the person has to choose when they use it. Templates never hold secrets or ids of someone's server (playlists, webhooks, people…): leave those fields empty and list them in `needs_setup`.
+
+## Contributing
+
+1. Build the workflow in Sonara, test it (Test run), and export it (the workflow's menu → Export).
+2. Save it as `workflows/<name>.sonara-flow.json`, write a clear `description`, set `author`, and remove anything specific to your server.
+3. Add it to [`templates.json`](templates.json) (`file`, `id` `io.github.open-sonara.flow.<name>`, `tags`) and to the tables above.
+4. Check it:
+   ```bash
+   python scripts/check_templates.py
+   cd ../Sonara/server && uv run python -m sonara.services.flow.portable ../../Sonara-Templates/workflows/<name>.sonara-flow.json
+   ```
+   The first checks the format and the graph's shape; the second checks the node types and settings against a Sonara checkout. Fields that still need choosing are reported as `setting` and are fine when they're listed in `needs_setup`.
+
+Community workflow templates go to the registry as entries of their own (see its README); they're shown as community templates, not official ones.
+
+## License
+
+AGPL-3.0-or-later, like Sonara. See [LICENSE](LICENSE).

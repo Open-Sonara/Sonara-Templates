@@ -1,0 +1,84 @@
+{
+  "templates": [
+    {
+      "file": "workflows/organize-new-music.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.organize-new-music",
+      "tags": [
+        "library",
+        "organization",
+        "inbox"
+      ]
+    },
+    {
+      "file": "workflows/find-missing-originals.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.find-missing-originals",
+      "tags": [
+        "discovery",
+        "acquisition",
+        "versions"
+      ]
+    },
+    {
+      "file": "workflows/genre-playlist.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.genre-playlist",
+      "tags": [
+        "playlists",
+        "library"
+      ]
+    },
+    {
+      "file": "workflows/discoveries-from-likes.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.discoveries-from-likes",
+      "tags": [
+        "discovery",
+        "playlists",
+        "listening"
+      ]
+    },
+    {
+      "file": "workflows/skipped-tracks-review.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.skipped-tracks-review",
+      "tags": [
+        "listening",
+        "recommendations",
+        "playlists"
+      ]
+    },
+    {
+      "file": "workflows/low-disk-space.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.low-disk-space",
+      "tags": [
+        "system",
+        "storage",
+        "acquisition"
+      ]
+    },
+    {
+      "file": "workflows/music-video-on-like.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.music-video-on-like",
+      "tags": [
+        "videos",
+        "discovery",
+        "acquisition"
+      ]
+    },
+    {
+      "file": "workflows/playlist-sync-discord.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.playlist-sync-discord",
+      "tags": [
+        "notifications",
+        "discord",
+        "subscriptions"
+      ]
+    },
+    {
+      "file": "workflows/weekly-library-maintenance.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.weekly-library-maintenance",
+      "tags": [
+        "system",
+        "maintenance",
+        "library"
+      ]
+    }
+  ]
+}
