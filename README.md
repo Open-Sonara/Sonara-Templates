@@ -53,7 +53,7 @@ A workflow file is what Sonara exports (contract in [FLOW.md](https://github.com
 
 ```json
 {"format": "sonara-flow", "format_version": 1, "name": "…", "description": "…", "version": "1.0.0",
- "author": "…", "min_sonara": "1.1.0", "scope": "personal",
+ "author": "…", "min_sonara": "1.2.0", "scope": "personal",
  "graph": {"schema": 1, "nodes": [], "edges": [], "groups": [], "notes": [], "variables": []},
  "options": {}, "requires": {"permissions": [], "modules": []},
  "needs_setup": [{"node_id": "add", "field": "playlist_id"}]}

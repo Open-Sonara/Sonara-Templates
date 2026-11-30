@@ -5,7 +5,7 @@
   "description": "When you skip a track for the third time, recommend it less and put it in a playlist to review later.",
   "version": "1.0.0",
   "author": "Zoey Hart",
-  "min_sonara": "1.1.0",
+  "min_sonara": "1.2.0",
   "scope": "personal",
   "graph": {
     "schema": 1,

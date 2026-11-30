@@ -5,7 +5,7 @@
   "description": "When a cover, remix or nightcore version is imported and its original isn't in the library: search the enabled music services for the original and, after you approve, request it from an authorized source.",
   "version": "1.0.0",
   "author": "Zoey Hart",
-  "min_sonara": "1.1.0",
+  "min_sonara": "1.2.0",
   "scope": "personal",
   "graph": {
     "schema": 1,

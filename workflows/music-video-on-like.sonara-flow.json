@@ -5,7 +5,7 @@
   "description": "When you like a track that has no music video yet, search for its official video (suggestions wait in Videos → Review) and, if you approve, download the best match from an authorized source.",
   "version": "1.0.0",
   "author": "Zoey Hart",
-  "min_sonara": "1.1.0",
+  "min_sonara": "1.2.0",
   "scope": "personal",
   "graph": {
     "schema": 1,

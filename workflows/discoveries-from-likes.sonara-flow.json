@@ -5,7 +5,7 @@
   "description": "Each time you like a track, add five tracks like it from the library (the picks of track radio, tuned to your taste) to your “Discoveries” playlist, which is created the first time.",
   "version": "1.0.0",
   "author": "Zoey Hart",
-  "min_sonara": "1.1.0",
+  "min_sonara": "1.2.0",
   "scope": "personal",
   "graph": {
     "schema": 1,

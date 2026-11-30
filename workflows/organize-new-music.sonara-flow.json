@@ -5,7 +5,7 @@
   "description": "When a track arrives through the Inbox or a download: identify the recording, fill in its details from the metadata providers, and file it into the library's folder layout. Possible duplicates go to manual review instead of being filed.",
   "version": "1.0.0",
   "author": "Zoey Hart",
-  "min_sonara": "1.1.0",
+  "min_sonara": "1.2.0",
   "scope": "system",
   "graph": {
     "schema": 1,
