@@ -15,6 +15,8 @@ The official workflow templates of **Sonara Flow**, the automation engine of [So
 | Find the music video of tracks you like | [`music-video-on-like.sonara-flow.json`](workflows/music-video-on-like.sonara-flow.json) | personal | Liking a track without a video searches for its official video and, if you approve, downloads it from an authorized source. |
 | Discord summary after a playlist sync | [`playlist-sync-discord.sonara-flow.json`](workflows/playlist-sync-discord.sonara-flow.json) | personal | When a monitored playlist syncs with changes, post a summary to a Discord webhook. |
 | Weekly library maintenance | [`weekly-library-maintenance.sonara-flow.json`](workflows/weekly-library-maintenance.sonara-flow.json) | system | Every Sunday night: scan the libraries, check the files, send the administrators a report and alert them about problems. |
+| Find the originals of new nightcore edits | [`originals-of-nightcore.sonara-flow.json`](workflows/originals-of-nightcore.sonara-flow.json) | system | When a nightcore, sped-up or slowed edit arrives without its original in the library, search the music services for the original and say what was found (Sonara 1.5.0 and later). Nothing is downloaded unless you add an acquisition step. |
+| Send uncertain automatic links for review | [`review-uncertain-links.sonara-flow.json`](workflows/review-uncertain-links.sonara-flow.json) | system | When detection confirms a link between recordings on its own but is below 85 % sure, send it back to the versions review queue (Sonara 1.5.0 and later). Links people made or confirmed are never touched. |
 
 System templates are for people who manage Flow (`flow.manage`); for anyone else Sonara imports them as personal workflows when their steps allow it.
 

@@ -79,6 +79,25 @@
         "maintenance",
         "library"
       ]
+    },
+    {
+      "file": "workflows/originals-of-nightcore.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.originals-of-nightcore",
+      "tags": [
+        "system",
+        "versions",
+        "discovery",
+        "acquisition"
+      ]
+    },
+    {
+      "file": "workflows/review-uncertain-links.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.review-uncertain-links",
+      "tags": [
+        "system",
+        "versions",
+        "review"
+      ]
     }
   ]
 }
