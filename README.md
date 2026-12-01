@@ -17,6 +17,17 @@ The official workflow templates of **Sonara Flow**, the automation engine of [So
 | Weekly library maintenance | [`weekly-library-maintenance.sonara-flow.json`](workflows/weekly-library-maintenance.sonara-flow.json) | system | Every Sunday night: scan the libraries, check the files, send the administrators a report and alert them about problems. |
 | Find the originals of new nightcore edits | [`originals-of-nightcore.sonara-flow.json`](workflows/originals-of-nightcore.sonara-flow.json) | system | When a nightcore, sped-up or slowed edit arrives without its original in the library, search the music services for the original and say what was found (Sonara 1.5.0 and later). Nothing is downloaded unless you add an acquisition step. |
 | Send uncertain automatic links for review | [`review-uncertain-links.sonara-flow.json`](workflows/review-uncertain-links.sonara-flow.json) | system | When detection confirms a link between recordings on its own but is below 85 % sure, send it back to the versions review queue (Sonara 1.5.0 and later). Links people made or confirmed are never touched. |
+| Hybrid Music Library | [`hybrid-music-library.sonara-flow.json`](workflows/hybrid-music-library.sonara-flow.json) | system | Music at home, a verified copy in the cloud: when a recording is imported, check it's eligible, skip it when an identical verified copy is already in the cloud, check the transfer allowance, make a streaming variant (optional), then upload, verify and register the copy. Network-aware routing then uses it for remote clients (Sonara 1.6.0 and later). |
+| Cloud-hosted Favorites | [`cloud-hosted-favorites.sonara-flow.json`](workflows/cloud-hosted-favorites.sonara-flow.json) | system | Liked tracks without a cloud copy are copied to your cloud location as read replicas (Sonara 1.6.0 and later). |
+| Cloud Bandwidth Saver | [`cloud-bandwidth-saver.sonara-flow.json`](workflows/cloud-bandwidth-saver.sonara-flow.json) | system | At 90 % of the monthly transfer allowance, replication, migration and cache warming wait for the next billing period and prefetching stops; playback isn't paused (Sonara 1.6.0 and later). |
+| Remote Opus Streaming | [`remote-opus-streaming.sonara-flow.json`](workflows/remote-opus-streaming.sonara-flow.json) | system | Playing from outside the home network switches the person to Standard quality (Opus); at home back to Original (Sonara 1.6.0 and later). |
+| Local Lossless Playback | [`local-lossless-playback.sonara-flow.json`](workflows/local-lossless-playback.sonara-flow.json) | system | Lossless recordings played on the home network play as the original file (Sonara 1.6.0 and later). |
+| Overnight Cloud Replication | [`overnight-cloud-replication.sonara-flow.json`](workflows/overnight-cloud-replication.sonara-flow.json) | system | Every night at 01:00, copy what isn't in the cloud yet, audio and music videos; pair it with a transfer window (Sonara 1.6.0 and later). |
+| Monthly Cloud Budget Protection | [`monthly-cloud-budget-protection.sonara-flow.json`](workflows/monthly-cloud-budget-protection.sonara-flow.json) | system | Warnings as the estimated cost approaches the budget; at 100 % background transfers pause until the next billing period. Estimates, never the provider's bill (Sonara 1.6.0 and later). |
+| Automatic Provider Failover | [`automatic-provider-failover.sonara-flow.json`](workflows/automatic-provider-failover.sonara-flow.json) | system | When a storage provider stops answering, stream the copies on your backup location first and tell the administrators (Sonara 1.6.0 and later). |
+| Cache Frequently Played Music | [`cache-frequently-played.sonara-flow.json`](workflows/cache-frequently-played.sonara-flow.json) | system | Remote tracks played at least 10 times are kept in the local cache (Sonara 1.6.0 and later). |
+| Remote Video Restrictions | [`remote-video-restrictions.sonara-flow.json`](workflows/remote-video-restrictions.sonara-flow.json) | system | At 80 % of the day's transfer allowance, streaming from the cloud location with your music videos is suspended for 24 hours; audio keeps playing (Sonara 1.6.0 and later). |
+| Multi-user Bandwidth Management | [`multi-user-bandwidth.sonara-flow.json`](workflows/multi-user-bandwidth.sonara-flow.json) | system | Someone who used up their transfer allowance switches to Data saver quality, and the administrators are told (Sonara 1.6.0 and later). |
 
 System templates are for people who manage Flow (`flow.manage`); for anyone else Sonara imports them as personal workflows when their steps allow it.
 
@@ -33,8 +44,21 @@ System templates are for people who manage Flow (`flow.manage`); for anyone else
 | Music video on like | `trigger.track.liked` | `logic.if`, `logic.approval` | `action.discover.find_videos`, `action.acquisition.queue` |
 | Discord sync summary | `trigger.playlist.sync_completed` | | `action.notify.discord` |
 | Weekly maintenance | `trigger.schedule` | `logic.if` | `action.library.scan`, `action.system.verify_integrity`, `action.system.library_report`, `action.notify.admin_alert` |
+| Hybrid Music Library | `trigger.track.imported` | `logic.if` | `action.storage.generate_variant` (off until you turn it on), `action.storage.replicate`, `action.notify.admin_alert` |
+| Cloud-hosted Favorites | `trigger.track.liked` | `logic.if` | `action.storage.replicate` |
+| Cloud Bandwidth Saver | `trigger.storage.bandwidth_threshold_reached` | | `action.storage.pause_background`, `action.storage.disable_prefetching`, `action.notify.admin_alert` |
+| Remote Opus Streaming | `trigger.playback.started` | `logic.if` | `action.storage.set_streaming_quality` |
+| Local Lossless Playback | `trigger.playback.started` | `logic.if` | `action.storage.set_streaming_quality` |
+| Overnight Cloud Replication | `trigger.schedule` | | `action.storage.replicate` (the entire library) |
+| Monthly Cloud Budget Protection | `trigger.storage.budget_threshold_reached` | `logic.if` | `action.storage.pause_background`, `action.notify.admin_alert` |
+| Automatic Provider Failover | `trigger.storage.provider_unavailable` | | `action.storage.prefer_location`, `action.notify.admin_alert` |
+| Cache Frequently Played Music | `trigger.playback.completed` | `logic.if` | `action.storage.cache` |
+| Remote Video Restrictions | `trigger.storage.bandwidth_threshold_reached` | | `action.storage.suspend_cloud_playback`, `action.notify.admin_alert` |
+| Multi-user Bandwidth Management | `trigger.storage.user_quota_exhausted` | | `action.storage.set_streaming_quality`, `action.notify.admin_alert` |
 
-Condition fields: `track.genre`, `track.mood`, `track.has_duplicates`, `track.has_music_video`, `listening.skip_count`, and expressions on step outputs (`expr:nodes.<id>.count`).
+Condition fields: `track.genre`, `track.mood`, `track.has_duplicates`, `track.has_music_video`, `listening.skip_count`, `listening.play_count`, `track.exists_locally`, `track.cached`, `track.audio_quality`, `track.has_cloud_replica`, `system.remaining_bandwidth_bytes`, `playback.connection`, and expressions on step outputs and event data (`expr:nodes.<id>.count`, `expr:trigger.percent`).
+
+The bandwidth and cost templates (Sonara 1.6.0, Phase 34) never hold storage credentials or a location: the location each one copies to, prefers or suspends is listed in `needs_setup` and chosen when you use it. The events they start on (bandwidth, budget, quota) come from Sonara's allowances and estimated costs; streaming variants and suspending cloud playback need those features set up on the server.
 
 ## How they reach Sonara
 

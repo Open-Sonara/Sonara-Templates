@@ -98,6 +98,107 @@
         "versions",
         "review"
       ]
+    },
+    {
+      "file": "workflows/hybrid-music-library.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.hybrid-music-library",
+      "tags": [
+        "storage",
+        "cloud",
+        "replication",
+        "library"
+      ]
+    },
+    {
+      "file": "workflows/cloud-hosted-favorites.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.cloud-hosted-favorites",
+      "tags": [
+        "storage",
+        "cloud",
+        "favorites"
+      ]
+    },
+    {
+      "file": "workflows/cloud-bandwidth-saver.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.cloud-bandwidth-saver",
+      "tags": [
+        "storage",
+        "bandwidth",
+        "cloud"
+      ]
+    },
+    {
+      "file": "workflows/remote-opus-streaming.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.remote-opus-streaming",
+      "tags": [
+        "storage",
+        "playback",
+        "bandwidth"
+      ]
+    },
+    {
+      "file": "workflows/local-lossless-playback.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.local-lossless-playback",
+      "tags": [
+        "storage",
+        "playback",
+        "lossless"
+      ]
+    },
+    {
+      "file": "workflows/overnight-cloud-replication.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.overnight-cloud-replication",
+      "tags": [
+        "storage",
+        "cloud",
+        "replication",
+        "schedule"
+      ]
+    },
+    {
+      "file": "workflows/monthly-cloud-budget-protection.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.monthly-cloud-budget-protection",
+      "tags": [
+        "storage",
+        "budget",
+        "costs"
+      ]
+    },
+    {
+      "file": "workflows/automatic-provider-failover.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.automatic-provider-failover",
+      "tags": [
+        "storage",
+        "failover",
+        "cloud"
+      ]
+    },
+    {
+      "file": "workflows/cache-frequently-played.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.cache-frequently-played",
+      "tags": [
+        "storage",
+        "cache",
+        "listening"
+      ]
+    },
+    {
+      "file": "workflows/remote-video-restrictions.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.remote-video-restrictions",
+      "tags": [
+        "storage",
+        "videos",
+        "bandwidth"
+      ]
+    },
+    {
+      "file": "workflows/multi-user-bandwidth.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.multi-user-bandwidth",
+      "tags": [
+        "storage",
+        "bandwidth",
+        "users"
+      ]
     }
   ]
 }
