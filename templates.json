@@ -199,6 +199,86 @@
         "bandwidth",
         "users"
       ]
+    },
+    {
+      "file": "workflows/complete-nearly-finished-albums.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.complete-nearly-finished-albums",
+      "tags": [
+        "collections",
+        "acquisition",
+        "albums"
+      ]
+    },
+    {
+      "file": "workflows/monitor-favorite-artists.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.monitor-favorite-artists",
+      "tags": [
+        "collections",
+        "monitoring",
+        "favorites"
+      ]
+    },
+    {
+      "file": "workflows/complete-favorite-albums.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.complete-favorite-albums",
+      "tags": [
+        "collections",
+        "acquisition",
+        "favorites"
+      ]
+    },
+    {
+      "file": "workflows/automatic-discography-completion.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.automatic-discography-completion",
+      "tags": [
+        "collections",
+        "monitoring",
+        "acquisition"
+      ]
+    },
+    {
+      "file": "workflows/new-release-day.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.new-release-day",
+      "tags": [
+        "collections",
+        "monitoring",
+        "releases"
+      ]
+    },
+    {
+      "file": "workflows/hybrid-cloud-collection.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.hybrid-cloud-collection",
+      "tags": [
+        "collections",
+        "storage",
+        "cloud"
+      ]
+    },
+    {
+      "file": "workflows/collection-budget-protection.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.collection-budget-protection",
+      "tags": [
+        "collections",
+        "storage",
+        "budget"
+      ]
+    },
+    {
+      "file": "workflows/weekly-collection-report.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.weekly-collection-report",
+      "tags": [
+        "collections",
+        "reports"
+      ]
+    },
+    {
+      "file": "workflows/missing-music-video-collection.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.missing-music-video-collection",
+      "tags": [
+        "collections",
+        "videos",
+        "acquisition"
+      ]
     }
   ]
 }
