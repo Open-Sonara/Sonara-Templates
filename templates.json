@@ -215,7 +215,8 @@
       "tags": [
         "collections",
         "monitoring",
-        "favorites"
+        "favorites",
+        "watch"
       ]
     },
     {
@@ -242,7 +243,8 @@
       "tags": [
         "collections",
         "monitoring",
-        "releases"
+        "releases",
+        "watch"
       ]
     },
     {
@@ -260,7 +262,8 @@
       "tags": [
         "collections",
         "storage",
-        "budget"
+        "budget",
+        "watch"
       ]
     },
     {
@@ -268,7 +271,8 @@
       "id": "io.github.open-sonara.flow.weekly-collection-report",
       "tags": [
         "collections",
-        "reports"
+        "reports",
+        "watch"
       ]
     },
     {
@@ -277,7 +281,8 @@
       "tags": [
         "collections",
         "videos",
-        "acquisition"
+        "acquisition",
+        "watch"
       ]
     },
     {
@@ -367,6 +372,116 @@
         "quality",
         "backups",
         "system"
+      ]
+    },
+    {
+      "file": "workflows/release-radar.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.release-radar",
+      "tags": [
+        "watch",
+        "playlists",
+        "releases"
+      ]
+    },
+    {
+      "file": "workflows/upcoming-release-reminder.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.upcoming-release-reminder",
+      "tags": [
+        "watch",
+        "releases",
+        "reminders"
+      ]
+    },
+    {
+      "file": "workflows/discover-new-covers.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.discover-new-covers",
+      "tags": [
+        "watch",
+        "versions",
+        "discovery"
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "file": "profiles/casual-listener.sonara-collection-profile.json",
+      "id": "io.github.open-sonara.profile.casual-listener",
+      "tags": [
+        "watch",
+        "monitoring",
+        "listening"
+      ]
+    },
+    {
+      "file": "profiles/release-day-collector.sonara-collection-profile.json",
+      "id": "io.github.open-sonara.profile.release-day-collector",
+      "tags": [
+        "watch",
+        "monitoring",
+        "releases"
+      ]
+    },
+    {
+      "file": "profiles/audiophile.sonara-collection-profile.json",
+      "id": "io.github.open-sonara.profile.audiophile",
+      "tags": [
+        "watch",
+        "monitoring",
+        "quality"
+      ]
+    },
+    {
+      "file": "profiles/discography-collector.sonara-collection-profile.json",
+      "id": "io.github.open-sonara.profile.discography-collector",
+      "tags": [
+        "watch",
+        "monitoring",
+        "discography"
+      ]
+    },
+    {
+      "file": "profiles/nightcore-enthusiast.sonara-collection-profile.json",
+      "id": "io.github.open-sonara.profile.nightcore-enthusiast",
+      "tags": [
+        "watch",
+        "monitoring",
+        "versions"
+      ]
+    },
+    {
+      "file": "profiles/music-video-collector.sonara-collection-profile.json",
+      "id": "io.github.open-sonara.profile.music-video-collector",
+      "tags": [
+        "watch",
+        "monitoring",
+        "videos"
+      ]
+    },
+    {
+      "file": "profiles/independent-explorer.sonara-collection-profile.json",
+      "id": "io.github.open-sonara.profile.independent-explorer",
+      "tags": [
+        "watch",
+        "monitoring",
+        "discovery"
+      ]
+    },
+    {
+      "file": "profiles/minimal-storage.sonara-collection-profile.json",
+      "id": "io.github.open-sonara.profile.minimal-storage",
+      "tags": [
+        "watch",
+        "monitoring",
+        "storage"
+      ]
+    },
+    {
+      "file": "profiles/cloud-streaming.sonara-collection-profile.json",
+      "id": "io.github.open-sonara.profile.cloud-streaming",
+      "tags": [
+        "watch",
+        "monitoring",
+        "cloud"
       ]
     }
   ]

@@ -1,9 +1,11 @@
-"""Check the official workflow templates: every file listed in templates.json, its format and graph shape.
+"""Check the official templates: every file listed in templates.json, its format and graph shape.
 
     python scripts/check_templates.py
 
 Each file in workflows/ is a Sonara Flow workflow file (format "sonara-flow", format_version 1) listed in
-templates.json with its registry id and tags, and named in the README. The format and graph checks are the same as
+templates.json with its registry id and tags, and named in the README. Each file in profiles/ is a portable
+monitoring profile (format "sonara-collection-profile", format_version 1; the registry's template kind
+``collection_profile``) listed under ``profiles`` the same way. The format and graph checks are the same as
 Sonara-Registry's scripts/check_registry.py (check_workflow), so a template that passes here passes there; keep the
 two in step. Sonara itself checks the node types and their settings against its catalogue:
 
@@ -27,6 +29,7 @@ WORKFLOW_KEYS = {"format", "format_version", "name", "description", "version", "
                  "graph", "options", "requires", "needs_setup"}  # fmt: skip
 NODE_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 NODE_TYPE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9][a-z0-9_-]*)+$")
+PROFILE_KEYS = {"format", "format_version", "name", "description", "version", "author", "min_sonara", "settings"}
 UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 MAX_NODES, MAX_EDGES, MAX_GRAPH_BYTES, MAX_WORKFLOW_BYTES = 300, 600, 1024 * 1024, 2 * 1024 * 1024
 
@@ -171,6 +174,93 @@ def check_workflow(where: str, flow: Any) -> list[str]:
     return problems
 
 
+def check_profile(where: str, profile: Any) -> list[str]:
+    """A portable monitoring profile: its format, and settings without ids of someone's server or secrets. Sonara
+    checks the settings themselves when the profile is imported."""
+    if not isinstance(profile, dict):
+        return [f"{where}: a profile file (a JSON object)"]
+    problems = []
+    if profile.get("format") != "sonara-collection-profile":
+        problems.append(f'{where}.format: "sonara-collection-profile"')
+    if profile.get("format_version") != 1:
+        problems.append(f"{where}.format_version: 1")
+    unknown = sorted(set(profile) - PROFILE_KEYS)
+    if unknown:
+        problems.append(f"{where}: unknown keys {', '.join(unknown)}")
+    name = profile.get("name")
+    if not isinstance(name, str) or not 0 < len(name.strip()) <= 100:
+        problems.append(f"{where}.name: 1 to 100 characters")
+    if not profile.get("description") or len(str(profile.get("description"))) > 1000:
+        problems.append(f"{where}.description: what it does, at most 1000 characters")
+    for key in ("version", "min_sonara"):
+        if not SEMVER.fullmatch(str(profile.get(key, ""))):
+            problems.append(f"{where}.{key}: a version like 1.0.0")
+    settings = profile.get("settings")
+    if not isinstance(settings, dict) or not settings:
+        problems.append(f"{where}.settings: an object")
+    else:
+        texts = _strings(settings)
+        if any(UUID.fullmatch(t.strip()) for t in texts):
+            problems.append(f"{where}.settings: holds an id of someone's server (a UUID)")
+        if any(t.startswith("enc:v1:") for t in texts) or {"password", "secret", "token"} & set(_keys(settings)):
+            problems.append(f"{where}.settings: holds a secret")
+    return problems
+
+
+def _keys(value: Any, depth: int = 0) -> list[str]:
+    if depth > 30:
+        return []
+    if isinstance(value, dict):
+        return [*map(str, value), *(k for item in value.values() for k in _keys(item, depth + 1))]
+    if isinstance(value, list):
+        return [k for item in value for k in _keys(item, depth + 1)]
+    return []
+
+
+def _check_profiles(root: Path, listing: dict[str, Any], readme: str, ids: set[str]) -> list[str]:
+    problems: list[str] = []
+    items = listing.get("profiles", [])
+    if not isinstance(items, list):
+        return ["templates.json: profiles is a list"]
+    files: set[str] = set()
+    for n, item in enumerate(items):
+        where = f"templates.json profiles[{n}]"
+        if not isinstance(item, dict):
+            problems.append(f"{where}: an object")
+            continue
+        template_id, file = str(item.get("id", "")), str(item.get("file", ""))
+        if (
+            not ID.fullmatch(template_id)
+            or not template_id.startswith("io.github.open-sonara.profile.")
+            or len(template_id) > 64
+        ):
+            problems.append(f"{where}.id: io.github.open-sonara.profile.<name> (at most 64 characters)")
+        if template_id in ids:
+            problems.append(f"{where}.id: {template_id} is listed twice")
+        ids.add(template_id)
+        tags = item.get("tags", [])
+        if not isinstance(tags, list) or len(tags) > 10 or any(not isinstance(t, str) or not 0 < len(t) <= 40
+                                                               for t in tags):  # fmt: skip
+            problems.append(f"{where}.tags: at most 10 tags of 1 to 40 characters")
+        if not re.fullmatch(r"profiles/[a-z0-9][a-z0-9-]*\.sonara-collection-profile\.json", file):
+            problems.append(f"{where}.file: profiles/<name>.sonara-collection-profile.json")
+            continue
+        files.add(file)
+        try:
+            profile = json.loads((root / file).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            problems.append(f"{file}: missing or not valid JSON")
+            continue
+        problems += check_profile(file, profile)
+        if file.removeprefix("profiles/") not in readme:
+            problems.append(f"README.md: list {file}")
+    if (root / "profiles").is_dir():
+        for path in sorted((root / "profiles").glob("*.json")):
+            if path.relative_to(root).as_posix() not in files:
+                problems.append(f"{path.relative_to(root).as_posix()}: not listed in templates.json")
+    return problems
+
+
 def check_repository(root: Path = ROOT) -> list[str]:
     """templates.json, the files it lists, and the README."""
     problems: list[str] = []
@@ -226,6 +316,7 @@ def check_repository(root: Path = ROOT) -> list[str]:
     for path in sorted((root / "workflows").glob("*.json")):
         if path.relative_to(root).as_posix() not in files:
             problems.append(f"{path.relative_to(root).as_posix()}: not listed in templates.json")
+    problems += _check_profiles(root, listing, readme, ids)
     return problems
 
 
