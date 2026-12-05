@@ -2,7 +2,7 @@
   "format": "sonara-flow",
   "format_version": 1,
   "name": "Hybrid quality streaming",
-  "description": "Originals stay at home at full quality, optimized copies serve remote playback: when a quality upgrade completes, a fresh streaming variant (Opus 128 kbps) is made from the new file and the recording is copied to your cloud location with its variants, verified, for network-aware playback. The original is never changed, and local playback keeps using it.",
+  "description": "Originals stay at home at full quality, optimized copies serve remote playback: when a quality upgrade completes (also one another workflow started), the recording is copied to your cloud location with its variants, verified, for network-aware playback. Sonara makes the new file's streaming variants by itself after every upgrade: the ones the previous file had. The original is never changed, and local playback keeps using it.",
   "version": "1.0.0",
   "author": "Zoey Hart",
   "min_sonara": "1.8.0",
@@ -23,26 +23,11 @@
         "disabled": false
       },
       {
-        "id": "variant",
-        "type": "action.storage.generate_variant",
-        "label": "Make a streaming variant",
-        "position": {
-          "x": 300,
-          "y": 0
-        },
-        "config": {
-          "track_id": "{{trigger.track.id}}",
-          "profile": "opus-128"
-        },
-        "group": null,
-        "disabled": false
-      },
-      {
         "id": "replicate",
         "type": "action.storage.replicate",
         "label": "Copy it to the cloud",
         "position": {
-          "x": 600,
+          "x": 300,
           "y": 0
         },
         "config": {
@@ -62,13 +47,6 @@
         "id": "e1",
         "source": "completed",
         "source_port": "out",
-        "target": "variant",
-        "target_port": "in"
-      },
-      {
-        "id": "e2",
-        "source": "variant",
-        "source_port": "out",
         "target": "replicate",
         "target_port": "in"
       }
@@ -77,7 +55,7 @@
     "notes": [
       {
         "id": "note1",
-        "text": "Variants of the previous file aren't reused for the better one, so a new variant is made first. Pair it with Remote Opus Streaming for the delivery side, and change the variant profile to one of yours (Settings \u2192 Storage).",
+        "text": "Variants of the previous file aren't reused for the better one: Sonara makes them again from the new file after every upgrade (Settings \u2192 Storage \u2192 \u201cMake variants of new files\u201d adds the enabled profiles to every upgraded file too). Pair it with Remote Opus Streaming for the delivery side.",
         "position": {
           "x": 0,
           "y": -220
@@ -90,7 +68,9 @@
     ],
     "variables": []
   },
-  "options": {},
+  "options": {
+    "chain_events": true
+  },
   "requires": {
     "permissions": [
       "storage.manage"

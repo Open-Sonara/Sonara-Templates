@@ -50,7 +50,7 @@
         },
         "config": {
           "track_id": "{{trigger.track.id}}",
-          "profile": "opus-128"
+          "profile": "remote_opus_128"
         },
         "group": null,
         "disabled": false
@@ -76,14 +76,14 @@
     "notes": [
       {
         "id": "note1",
-        "text": "To keep originals through quality upgrades too, choose the \u201ckeep both\u201d replacement strategy in your quality profiles (Quality \u2192 Profiles): a better file is then added next to the original instead of replacing it. Change the variant profile to one of yours (Settings \u2192 Storage).",
+        "text": "To keep originals through quality upgrades too, choose the \u201ckeep both\u201d replacement strategy in your quality profiles (Quality \u2192 Profiles): a better file is then added next to the original instead of replacing it. The variant uses the default profile Remote Opus 128 (remote_opus_128); put the key of another of yours there if you like (Settings \u2192 Storage).",
         "position": {
           "x": 0,
           "y": -220
         },
         "size": {
           "w": 420,
-          "h": 160
+          "h": 180
         }
       }
     ],

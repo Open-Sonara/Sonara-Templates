@@ -2,7 +2,7 @@
   "format": "sonara-flow",
   "format_version": 1,
   "name": "Quality budget protection",
-  "description": "Quality work waits when limits are reached: at 90 % of the estimated cloud budget, replication and backup transfers wait for the next billing period; at 90 % of a transfer allowance they wait 24 hours; the administrators are told. When the backup quota is full, they're told that replacements needing a backup wait. Upgrade downloads already count against the shared automatic-acquisition limits.",
+  "description": "Quality work waits when limits are reached: at 90 % of the estimated cloud budget, replication, audio backup and analysis transfers (Sonara Quality's analysis and verification of files in the cloud included) wait for the next billing period; at 90 % of a transfer allowance they wait 24 hours; the administrators are told. When the backup quota is full, they're told that replacements needing a backup wait. Upgrade downloads already count against the shared automatic-acquisition limits.",
   "version": "1.0.0",
   "author": "Zoey Hart",
   "min_sonara": "1.8.0",
@@ -93,7 +93,8 @@
         "config": {
           "kinds": [
             "replication",
-            "backups"
+            "backups",
+            "analysis"
           ],
           "reason": "quality budget protection",
           "until": "billing_period"
@@ -124,7 +125,8 @@
         "config": {
           "kinds": [
             "replication",
-            "backups"
+            "backups",
+            "analysis"
           ],
           "reason": "quality budget protection",
           "until": "hours",
@@ -143,7 +145,7 @@
         },
         "config": {
           "title": "Quality transfers paused at {{trigger.percent}} %",
-          "body": "Replication and backup transfers wait. Estimates and allowances are Sonara's, not the provider's bill. Resume them from Settings \u2192 Storage.",
+          "body": "Replication, audio backups and analysis of files in the cloud wait. Estimates and allowances are Sonara's, not the provider's bill. Resume them from Settings \u2192 Storage.",
           "severity": "warning"
         },
         "group": null,
@@ -240,14 +242,14 @@
     "notes": [
       {
         "id": "note1",
-        "text": "\u201cPause downloads too\u201d is off: it would pause everyone's downloads, upgrades included, not only quality work. Turn it on if that's what you want; resume them from Downloads.",
+        "text": "Sonara's own budget protection (the emergency suspension, the background request allowance) already holds Quality's backup copies to cloud locations; this pauses them earlier. \u201cPause downloads too\u201d is off: it would pause everyone's downloads, upgrades included, not only quality work. Turn it on if that's what you want; resume them from Downloads.",
         "position": {
           "x": 0,
           "y": -220
         },
         "size": {
           "w": 420,
-          "h": 140
+          "h": 180
         }
       }
     ],

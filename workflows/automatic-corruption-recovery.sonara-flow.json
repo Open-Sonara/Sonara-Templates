@@ -2,7 +2,7 @@
   "format": "sonara-flow",
   "format_version": 1,
   "name": "Automatic corruption recovery",
-  "description": "When a file fails its integrity check: check it again to confirm, then bring back a verified backup when there is one, or ask Sonara Quality for a replacement from the sources the recording's profile allows. The administrators are told either way. A file that couldn't be read because storage was unavailable never counts as damaged.",
+  "description": "When a file fails its integrity check: check it again to confirm, then bring back a verified backup when there is one, or ask Sonara Quality for a replacement from the sources the recording's profile allows (also when the restore fails). The administrators are told either way. A file that couldn't be read because storage was unavailable never counts as damaged.",
   "version": "1.0.0",
   "author": "Zoey Hart",
   "min_sonara": "1.8.0",
@@ -85,7 +85,9 @@
         },
         "config": {
           "track_id": "{{trigger.track.id}}",
-          "retire_current": false
+          "retire_current": false,
+          "wait": true,
+          "wait_timeout": 3600
         },
         "group": null,
         "disabled": false
@@ -114,7 +116,7 @@
         },
         "config": {
           "title": "Damaged audio file: {{track.title}}",
-          "body": "{{track.title}} failed its integrity check twice ({{trigger.failure}}). Sonara restored a verified backup if there was one, otherwise it asked for a replacement (Quality \u2192 Upgrades).",
+          "body": "{{track.title}} failed its integrity check twice ({{trigger.failure}}). Sonara restored a verified backup if it could, otherwise it asked for a replacement (Quality \u2192 Upgrades).",
           "severity": "warning"
         },
         "group": null,
@@ -166,6 +168,13 @@
       },
       {
         "id": "e7",
+        "source": "restore",
+        "source_port": "error",
+        "target": "replace",
+        "target_port": "in"
+      },
+      {
+        "id": "e8",
         "source": "replace",
         "source_port": "out",
         "target": "alert",
@@ -176,14 +185,14 @@
     "notes": [
       {
         "id": "note1",
-        "text": "The damaged file is kept (\u201cRetire the current file\u201d is off). Replacements follow the recording's quality profile, its sources and approvals; turn \u201cAsk for a replacement\u201d off to decide yourself.",
+        "text": "The damaged file is kept (\u201cRetire the current file\u201d is off). A restore that fails shows in the run and asks for a replacement instead. Replacements follow the recording's quality profile, its sources and approvals; turn \u201cAsk for a replacement\u201d off to decide yourself.",
         "position": {
           "x": 0,
           "y": -220
         },
         "size": {
           "w": 420,
-          "h": 140
+          "h": 160
         }
       }
     ],
