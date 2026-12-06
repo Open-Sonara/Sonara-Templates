@@ -2,7 +2,7 @@
   "format": "sonara-migration-plan",
   "format_version": 1,
   "name": "Portable Sonara Export",
-  "description": "Moves your data to another Sonara installation through a versioned migration bundle: on the old server, export a bundle (Migration center → Export); on this one, use this preset with the bundle as the source. Playlists, likes, ratings, follows, history, collections, monitoring and preferences come along; bundles never hold passwords, tokens or file paths, and monitoring arrives paused.",
+  "description": "Moves your data to another Sonara installation through a versioned migration bundle: on the old server, export a bundle (Migration center → Exports); on this one, use this preset with the bundle as the source. Playlists, likes, ratings, follows, history, collections, monitoring and preferences come along; bundles never hold passwords, tokens or file paths, and monitoring arrives paused.",
   "version": "1.0.0",
   "author": "Zoey Hart",
   "min_sonara": "1.10.0",
@@ -37,10 +37,6 @@
         "options": {}
       },
       "history": {
-        "enabled": true,
-        "options": {}
-      },
-      "wishlist": {
         "enabled": true,
         "options": {}
       },
