@@ -5,9 +5,12 @@
 Each file in workflows/ is a Sonara Flow workflow file (format "sonara-flow", format_version 1) listed in
 templates.json with its registry id and tags, and named in the README. Each file in profiles/ is a portable
 monitoring profile (format "sonara-collection-profile", format_version 1; the registry's template kind
-``collection_profile``) listed under ``profiles`` the same way. The format and graph checks are the same as
-Sonara-Registry's scripts/check_registry.py (check_workflow), so a template that passes here passes there; keep the
-two in step. Sonara itself checks the node types and their settings against its catalogue:
+``collection_profile``) listed under ``profiles`` the same way. Each file in plans/ is a Sonara Migration plan
+preset (format "sonara-migration-plan", format_version 1; the template kind ``migration_plan``) listed under
+``plans``: categories, modes and policies Sonara knows, and never a credential, an address, a path or an id of someone's
+server (the rules of Sonara's services/migrate/templates.py). The format and graph checks are the same as
+Sonara-Registry's scripts/check_registry.py (check_workflow, check_profile, check_migration_plan), so a template that
+passes here passes there; keep the two in step. Sonara itself checks the node types and their settings against its catalogue:
 
     cd ../Sonara/server && uv run python -m sonara.services.flow.portable ../../Sonara-Templates/workflows/*.json
 
@@ -217,6 +220,163 @@ def _keys(value: Any, depth: int = 0) -> list[str]:
     return []
 
 
+# Sonara Migration plan presets (format "sonara-migration-plan", format_version 1; the template kind
+# ``migration_plan``). The same rules as Sonara's services/migrate/templates.py validate_plan_template: keep in step.
+PLAN_FILE_KEYS = {"format", "format_version", "name", "description", "version", "author", "min_sonara", "plan"}
+PLAN_KEYS = {"adapters", "mode", "categories", "media_mode", "matching", "metadata_policy", "playlist_conflict",
+             "automation_policy", "sync"}  # fmt: skip
+PLAN_CATEGORIES = ("users", "media", "storage", "library", "metadata", "artwork", "tags", "playlists",
+                   "smart_playlists", "favorites", "ratings", "follows", "play_counts", "history", "wishlist",
+                   "collections", "monitoring", "quality_profiles", "automation", "lyrics", "music_videos",
+                   "preferences", "settings")  # fmt: skip
+PLAN_CATEGORY_KEYS = {"enabled", "media_mode", "conflict", "options"}
+MEDIA_MODES = ("zero_copy", "read_only", "copy", "move", "metadata_only", "reference_only", "cloud")
+PLAYLIST_CONFLICTS = ("separate", "merge", "append", "replace", "skip", "ask")
+METADATA_POLICIES = ("preserve", "prefer_source", "prefer_verified", "fill_missing", "merge_compatible",
+                     "prefer_providers", "ask")  # fmt: skip
+ADAPTER = re.compile(r"^(?:[a-z][a-z0-9_]{1,40}|module:[a-z0-9][a-z0-9.-]{1,80}:[a-z0-9_-]{1,64})$")
+# keys that hold secrets or one server's things (compared lower case; also as a "_suffix")
+PLAN_FORBIDDEN_KEYS = ("password", "passwd", "secret", "token", "access_token", "refresh_token", "api_key", "apikey",
+                       "credential", "credentials", "cookie", "session", "authorization", "auth", "private_key",
+                       "access_key", "secret_key", "salt", "url", "base_url", "uri", "host", "hostname", "path",
+                       "paths", "user_id", "user_ids", "owner_id", "source_id", "source_user_id", "users",
+                       "user_mappings", "path_mappings", "library_root_id", "workflow_ids", "email", "username")  # fmt: skip
+_URL = re.compile(r"[a-z][a-z0-9+.-]*://", re.IGNORECASE)
+_USERINFO = re.compile(r"^[^\s/@:]+(?::[^\s/@]*)?@[^\s/@]+\.[^\s/@]+", re.IGNORECASE)
+_WWW = re.compile(r"(?:^|\s)www\.[a-z0-9-]+\.", re.IGNORECASE)
+_ABSOLUTE = re.compile(r"^(?:/|~[/\\]|[a-z]:[\\/]|\\\\)", re.IGNORECASE)
+_ANY_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
+_JWT = re.compile(r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}")
+_TOKENISH = re.compile(r"^[A-Za-z0-9_\-+/=.]{32,}$")
+
+
+def _plan_scan(value: Any, where: str, problems: list[str], depth: int = 0) -> None:
+    """Refuse anything that could carry a secret, an address, a path or an id."""
+    if depth > 12:
+        problems.append(f"{where}: nested too deeply")
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            lowered = str(key).lower()
+            if any(lowered == bad or lowered.endswith(f"_{bad}") for bad in PLAN_FORBIDDEN_KEYS):
+                problems.append(f"{where}.{key}: plan templates never hold credentials, addresses, paths or accounts")
+                continue
+            _plan_scan(item, f"{where}.{key}", problems, depth + 1)
+        return
+    if isinstance(value, list):
+        for index, item in enumerate(value[:500]):
+            _plan_scan(item, f"{where}.{index}", problems, depth + 1)
+        return
+    if not isinstance(value, str):
+        return
+    text = value.strip()
+    if text.startswith("enc:"):
+        problems.append(f"{where}: holds an encrypted secret")
+    elif _URL.search(text) or _WWW.search(text) or _USERINFO.search(text):
+        problems.append(f"{where}: holds an address (plan templates never name a server)")
+    elif _ABSOLUTE.search(text):
+        problems.append(f"{where}: holds a file path (paths are chosen when the plan is used)")
+    elif _ANY_UUID.search(text):
+        problems.append(f"{where}: holds an id of someone's server (a UUID)")
+    elif _JWT.search(text) or (_TOKENISH.fullmatch(text) and not text.replace("_", "").isalpha()):
+        problems.append(f"{where}: looks like a token or key")
+
+
+def check_plan(where: str, data: Any) -> list[str]:
+    """A Sonara Migration plan preset: its format, the plan's categories, modes and policies, and nothing that could
+    carry a credential, an address, a path or an id of someone's server. Sonara checks it again (and the
+    categories against the source and the person) when someone uses it."""
+    if not isinstance(data, dict):
+        return [f"{where}: a plan file (a JSON object)"]
+    problems: list[str] = []
+    if data.get("format") != "sonara-migration-plan":
+        problems.append(f'{where}.format: "sonara-migration-plan"')
+    if data.get("format_version") != 1:
+        problems.append(f"{where}.format_version: 1")
+    unknown = sorted(set(data) - PLAN_FILE_KEYS)
+    if unknown:
+        problems.append(f"{where}: unknown keys {', '.join(unknown)}")
+    name = data.get("name")
+    if not isinstance(name, str) or not 0 < len(name.strip()) <= 100:
+        problems.append(f"{where}.name: 1 to 100 characters")
+    if not data.get("description") or len(str(data.get("description"))) > 1000:
+        problems.append(f"{where}.description: what it does, at most 1000 characters")
+    for key in ("version", "min_sonara"):
+        if not SEMVER.fullmatch(str(data.get(key, ""))):
+            problems.append(f"{where}.{key}: a version like 1.10.0")
+    try:
+        if len(json.dumps(data, separators=(",", ":")).encode("utf-8")) > 64 * 1024:
+            problems.append(f"{where}: larger than 64 KB")
+    except (TypeError, ValueError):
+        problems.append(f"{where}: values that aren't JSON")
+    _plan_scan({k: v for k, v in data.items() if k != "plan"}, where, problems)
+    plan = data.get("plan")
+    if not isinstance(plan, dict):
+        return [*problems, f"{where}.plan: an object with the plan's settings"]
+    # category names are checked against the list below ("users" is the accounts category, not an account)
+    _plan_scan({k: v for k, v in plan.items() if k != "categories"}, f"{where}.plan", problems)
+    if isinstance(plan.get("categories"), dict):
+        for category, item in plan["categories"].items():
+            _plan_scan(item, f"{where}.plan.categories.{category}", problems)
+    unknown = sorted(set(plan) - PLAN_KEYS)
+    if unknown:
+        problems.append(f"{where}.plan: unknown keys {', '.join(unknown)}")
+    adapters = plan.get("adapters", [])
+    if not isinstance(adapters, list) or len(adapters) > 20 or not all(
+            isinstance(a, str) and ADAPTER.fullmatch(a) for a in adapters):  # fmt: skip
+        problems.append(f"{where}.plan.adapters: a list of source types (plex, subsonic, lidarr …)")
+    if plan.get("mode", "simple") not in ("simple", "advanced"):
+        problems.append(f"{where}.plan.mode: simple or advanced")
+    if plan.get("media_mode") is not None and plan["media_mode"] not in MEDIA_MODES:
+        problems.append(f"{where}.plan.media_mode: one of {', '.join(MEDIA_MODES)}")
+    if plan.get("playlist_conflict", "separate") not in PLAYLIST_CONFLICTS:
+        problems.append(f"{where}.plan.playlist_conflict: one of {', '.join(PLAYLIST_CONFLICTS)}")
+    if not isinstance(plan.get("matching", {}), dict):
+        problems.append(f"{where}.plan.matching: an object")
+    categories = plan.get("categories")
+    enabled = False
+    if not isinstance(categories, dict):
+        problems.append(f"{where}.plan.categories: an object of categories")
+        categories = {}
+    for category, item in categories.items():
+        here = f"{where}.plan.categories.{category}"
+        if category not in PLAN_CATEGORIES:
+            problems.append(f"{here}: unknown category")
+            continue
+        if isinstance(item, bool):
+            item = {"enabled": item}
+        if not isinstance(item, dict):
+            problems.append(f"{here}: an object ({{enabled, options}})")
+            continue
+        unknown = sorted(set(item) - PLAN_CATEGORY_KEYS)
+        if unknown:
+            problems.append(f"{here}: unknown keys {', '.join(unknown)}")
+        enabled = enabled or bool(item.get("enabled", True))
+        if not isinstance(item.get("options", {}), dict):
+            problems.append(f"{here}.options: an object")
+        if item.get("media_mode") is not None and item["media_mode"] not in MEDIA_MODES:
+            problems.append(f"{here}.media_mode: one of {', '.join(MEDIA_MODES)}")
+        if item.get("conflict") is not None and item["conflict"] not in PLAYLIST_CONFLICTS:
+            problems.append(f"{here}.conflict: one of {', '.join(PLAYLIST_CONFLICTS)}")
+    if not enabled:
+        problems.append(f"{where}.plan.categories: enable at least one kind of data")
+    policy = plan.get("automation_policy", {})
+    if not isinstance(policy, dict) or set(policy) - {"mode"} or policy.get("mode", "suppress") not in (
+            "suppress", "defer"):  # fmt: skip
+        problems.append(f"{where}.plan.automation_policy: suppress or defer (automations on imported data are only "
+                        "allowed when a migration is approved)")  # fmt: skip
+    metadata = plan.get("metadata_policy", {})
+    if not isinstance(metadata, dict) or metadata.get("mode", "preserve") not in METADATA_POLICIES or any(
+            v not in METADATA_POLICIES for v in dict(metadata.get("fields") or {}).values()):  # fmt: skip
+        problems.append(f"{where}.plan.metadata_policy: modes from {', '.join(METADATA_POLICIES)}")
+    sync = plan.get("sync", {})
+    if not isinstance(sync, dict) or sync.get("mode", "manual") not in ("manual", "scheduled") or (
+            sync.get("mode") == "scheduled" and not (isinstance(sync.get("interval_hours", 24), int)
+                                                      and 1 <= sync.get("interval_hours", 24) <= 720)):  # fmt: skip
+        problems.append(f"{where}.plan.sync: {{mode: manual}} or {{mode: scheduled, interval_hours: 1 to 720}}")
+    return problems
+
+
 def _check_profiles(root: Path, listing: dict[str, Any], readme: str, ids: set[str]) -> list[str]:
     problems: list[str] = []
     items = listing.get("profiles", [])
@@ -256,6 +416,51 @@ def _check_profiles(root: Path, listing: dict[str, Any], readme: str, ids: set[s
             problems.append(f"README.md: list {file}")
     if (root / "profiles").is_dir():
         for path in sorted((root / "profiles").glob("*.json")):
+            if path.relative_to(root).as_posix() not in files:
+                problems.append(f"{path.relative_to(root).as_posix()}: not listed in templates.json")
+    return problems
+
+
+def _check_plans(root: Path, listing: dict[str, Any], readme: str, ids: set[str]) -> list[str]:
+    """Sonara Migration plan presets listed under ``plans`` (ids ``io.github.open-sonara.plan.<name>``)."""
+    problems: list[str] = []
+    items = listing.get("plans", [])
+    if not isinstance(items, list):
+        return ["templates.json: plans is a list"]
+    files: set[str] = set()
+    for n, item in enumerate(items):
+        where = f"templates.json plans[{n}]"
+        if not isinstance(item, dict):
+            problems.append(f"{where}: an object")
+            continue
+        template_id, file = str(item.get("id", "")), str(item.get("file", ""))
+        if (
+            not ID.fullmatch(template_id)
+            or not template_id.startswith("io.github.open-sonara.plan.")
+            or len(template_id) > 64
+        ):
+            problems.append(f"{where}.id: io.github.open-sonara.plan.<name> (at most 64 characters)")
+        if template_id in ids:
+            problems.append(f"{where}.id: {template_id} is listed twice")
+        ids.add(template_id)
+        tags = item.get("tags", [])
+        if not isinstance(tags, list) or len(tags) > 10 or any(not isinstance(t, str) or not 0 < len(t) <= 40
+                                                               for t in tags):  # fmt: skip
+            problems.append(f"{where}.tags: at most 10 tags of 1 to 40 characters")
+        if not re.fullmatch(r"plans/[a-z0-9][a-z0-9-]*\.sonara-migration-plan\.json", file):
+            problems.append(f"{where}.file: plans/<name>.sonara-migration-plan.json")
+            continue
+        files.add(file)
+        try:
+            plan = json.loads((root / file).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            problems.append(f"{file}: missing or not valid JSON")
+            continue
+        problems += check_plan(file, plan)
+        if file.removeprefix("plans/") not in readme:
+            problems.append(f"README.md: list {file}")
+    if (root / "plans").is_dir():
+        for path in sorted((root / "plans").glob("*.json")):
             if path.relative_to(root).as_posix() not in files:
                 problems.append(f"{path.relative_to(root).as_posix()}: not listed in templates.json")
     return problems
@@ -317,6 +522,7 @@ def check_repository(root: Path = ROOT) -> list[str]:
         if path.relative_to(root).as_posix() not in files:
             problems.append(f"{path.relative_to(root).as_posix()}: not listed in templates.json")
     problems += _check_profiles(root, listing, readme, ids)
+    problems += _check_plans(root, listing, readme, ids)
     return problems
 
 

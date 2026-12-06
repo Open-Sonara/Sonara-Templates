@@ -400,6 +400,24 @@
         "versions",
         "discovery"
       ]
+    },
+    {
+      "file": "workflows/post-migration-quality-audit.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.post-migration-quality-audit",
+      "tags": [
+        "migration",
+        "quality",
+        "audit"
+      ]
+    },
+    {
+      "file": "workflows/parallel-migration.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.parallel-migration",
+      "tags": [
+        "migration",
+        "sync",
+        "cutover"
+      ]
     }
   ],
   "profiles": [
@@ -482,6 +500,88 @@
         "watch",
         "monitoring",
         "cloud"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "file": "plans/zero-copy-nas-migration.sonara-migration-plan.json",
+      "id": "io.github.open-sonara.plan.zero-copy-nas-migration",
+      "tags": [
+        "migration",
+        "library",
+        "nas",
+        "zero-copy"
+      ]
+    },
+    {
+      "file": "plans/plex-to-sonara.sonara-migration-plan.json",
+      "id": "io.github.open-sonara.plan.plex-to-sonara",
+      "tags": [
+        "migration",
+        "plex",
+        "server"
+      ]
+    },
+    {
+      "file": "plans/navidrome-to-sonara.sonara-migration-plan.json",
+      "id": "io.github.open-sonara.plan.navidrome-to-sonara",
+      "tags": [
+        "migration",
+        "navidrome",
+        "subsonic",
+        "server"
+      ]
+    },
+    {
+      "file": "plans/spotify-history-import.sonara-migration-plan.json",
+      "id": "io.github.open-sonara.plan.spotify-history-import",
+      "tags": [
+        "migration",
+        "spotify",
+        "history",
+        "listening"
+      ]
+    },
+    {
+      "file": "plans/lastfm-historical-merge.sonara-migration-plan.json",
+      "id": "io.github.open-sonara.plan.lastfm-historical-merge",
+      "tags": [
+        "migration",
+        "lastfm",
+        "listenbrainz",
+        "history"
+      ]
+    },
+    {
+      "file": "plans/lidarr-collection-migration.sonara-migration-plan.json",
+      "id": "io.github.open-sonara.plan.lidarr-collection-migration",
+      "tags": [
+        "migration",
+        "lidarr",
+        "collections",
+        "watch",
+        "quality"
+      ]
+    },
+    {
+      "file": "plans/hybrid-cloud-migration.sonara-migration-plan.json",
+      "id": "io.github.open-sonara.plan.hybrid-cloud-migration",
+      "tags": [
+        "migration",
+        "storage",
+        "cloud",
+        "hybrid"
+      ]
+    },
+    {
+      "file": "plans/portable-sonara-export.sonara-migration-plan.json",
+      "id": "io.github.open-sonara.plan.portable-sonara-export",
+      "tags": [
+        "migration",
+        "sonara",
+        "bundle",
+        "export"
       ]
     }
   ]
