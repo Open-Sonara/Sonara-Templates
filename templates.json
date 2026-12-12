@@ -418,6 +418,153 @@
         "sync",
         "cutover"
       ]
+    },
+    {
+      "file": "workflows/daily-database-protection.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.daily-database-protection",
+      "tags": [
+        "vault",
+        "backup",
+        "database"
+      ]
+    },
+    {
+      "file": "workflows/weekly-full-library-backup.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.weekly-full-library-backup",
+      "tags": [
+        "vault",
+        "backup",
+        "library"
+      ]
+    },
+    {
+      "file": "workflows/incremental-nas-backup.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.incremental-nas-backup",
+      "tags": [
+        "vault",
+        "backup",
+        "nas"
+      ]
+    },
+    {
+      "file": "workflows/encrypted-offsite-backup.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.encrypted-offsite-backup",
+      "tags": [
+        "vault",
+        "backup",
+        "encryption",
+        "cloud"
+      ]
+    },
+    {
+      "file": "workflows/three-two-one-protection.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.three-two-one-protection",
+      "tags": [
+        "vault",
+        "backup",
+        "cloud",
+        "nas"
+      ]
+    },
+    {
+      "file": "workflows/pre-update-recovery-point.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.pre-update-recovery-point",
+      "tags": [
+        "vault",
+        "backup",
+        "updates"
+      ]
+    },
+    {
+      "file": "workflows/pre-migration-protection.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.pre-migration-protection",
+      "tags": [
+        "vault",
+        "migration",
+        "backup"
+      ]
+    },
+    {
+      "file": "workflows/safe-quality-upgrade.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.safe-quality-upgrade",
+      "tags": [
+        "vault",
+        "quality",
+        "backup"
+      ]
+    },
+    {
+      "file": "workflows/bulk-deletion-protection.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.bulk-deletion-protection",
+      "tags": [
+        "vault",
+        "protection",
+        "library"
+      ]
+    },
+    {
+      "file": "workflows/monthly-disaster-recovery-drill.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.monthly-disaster-recovery-drill",
+      "tags": [
+        "vault",
+        "restore",
+        "testing"
+      ]
+    },
+    {
+      "file": "workflows/backup-integrity-monitoring.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.backup-integrity-monitoring",
+      "tags": [
+        "vault",
+        "verification",
+        "backup"
+      ]
+    },
+    {
+      "file": "workflows/backup-failure-notifications.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.backup-failure-notifications",
+      "tags": [
+        "vault",
+        "notifications",
+        "backup"
+      ]
+    },
+    {
+      "file": "workflows/recycle-bin-retention.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.recycle-bin-retention",
+      "tags": [
+        "vault",
+        "recycle-bin",
+        "retention"
+      ]
+    },
+    {
+      "file": "workflows/cloud-backup-budget-protection.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.cloud-backup-budget-protection",
+      "tags": [
+        "vault",
+        "cloud",
+        "budget"
+      ]
+    },
+    {
+      "file": "workflows/recovery-objective-monitoring.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.recovery-objective-monitoring",
+      "tags": [
+        "vault",
+        "objectives",
+        "backup"
+      ]
+    },
+    {
+      "file": "workflows/restore-test-reporting.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.restore-test-reporting",
+      "tags": [
+        "vault",
+        "restore",
+        "testing",
+        "reports"
+      ]
     }
   ],
   "profiles": [
