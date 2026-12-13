@@ -565,6 +565,105 @@
         "testing",
         "reports"
       ]
+    },
+    {
+      "file": "workflows/daily-memories.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.daily-memories",
+      "tags": [
+        "timemachine",
+        "listening",
+        "memories"
+      ]
+    },
+    {
+      "file": "workflows/flashback-friday.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.flashback-friday",
+      "tags": [
+        "timemachine",
+        "listening",
+        "playlists"
+      ]
+    },
+    {
+      "file": "workflows/forgotten-favorites.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.forgotten-favorites",
+      "tags": [
+        "timemachine",
+        "listening",
+        "rediscovery"
+      ]
+    },
+    {
+      "file": "workflows/ten-years-ago.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.ten-years-ago",
+      "tags": [
+        "timemachine",
+        "listening",
+        "playlists"
+      ]
+    },
+    {
+      "file": "workflows/musical-anniversary.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.musical-anniversary",
+      "tags": [
+        "timemachine",
+        "listening",
+        "notifications"
+      ]
+    },
+    {
+      "file": "workflows/artist-anniversary.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.artist-anniversary",
+      "tags": [
+        "timemachine",
+        "listening",
+        "artists"
+      ]
+    },
+    {
+      "file": "workflows/monthly-time-capsule.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.monthly-time-capsule",
+      "tags": [
+        "timemachine",
+        "listening",
+        "playlists"
+      ]
+    },
+    {
+      "file": "workflows/annual-musical-era.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.annual-musical-era",
+      "tags": [
+        "timemachine",
+        "listening",
+        "playlists"
+      ]
+    },
+    {
+      "file": "workflows/restore-my-memories.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.restore-my-memories",
+      "tags": [
+        "timemachine",
+        "library",
+        "review"
+      ]
+    },
+    {
+      "file": "workflows/then-and-now.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.then-and-now",
+      "tags": [
+        "timemachine",
+        "watch",
+        "releases"
+      ]
+    },
+    {
+      "file": "workflows/historical-rewind.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.historical-rewind",
+      "tags": [
+        "timemachine",
+        "migration",
+        "reports"
+      ]
     }
   ],
   "profiles": [
