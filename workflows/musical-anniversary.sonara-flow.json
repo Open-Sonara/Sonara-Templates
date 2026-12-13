@@ -2,7 +2,7 @@
   "format": "sonara-flow",
   "format_version": 1,
   "name": "Musical Anniversary",
-  "description": "Tell you about verified milestones of your listening history: when your recent plays reach one (a play count, a first…), and on each anniversary of one (a first known listen every year, other milestones every five years) (Sonara 1.13.0 and later).",
+  "description": "Tell you about verified milestones of your listening history: when your recent plays reach one (a play count, a first…), and on each anniversary of one (your very first known listen every year, other milestones every five years) (Sonara 1.13.0 and later).",
   "version": "1.0.0",
   "author": "Zoey Hart",
   "min_sonara": "1.13.0",

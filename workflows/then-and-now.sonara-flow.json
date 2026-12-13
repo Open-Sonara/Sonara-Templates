@@ -150,6 +150,7 @@
   "options": {},
   "requires": {
     "permissions": [
+      "collections.use",
       "library.stream"
     ],
     "modules": []
