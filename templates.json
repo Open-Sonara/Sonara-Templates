@@ -664,6 +664,48 @@
         "migration",
         "reports"
       ]
+    },
+    {
+      "file": "workflows/blend-discovery-everyone-likes.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.blend-discovery-everyone-likes",
+      "tags": [
+        "blend",
+        "discovery",
+        "acquisition"
+      ]
+    },
+    {
+      "file": "workflows/blend-refresh-on-join.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.blend-refresh-on-join",
+      "tags": [
+        "blend",
+        "playlists"
+      ]
+    },
+    {
+      "file": "workflows/blend-weekly-digest.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.blend-weekly-digest",
+      "tags": [
+        "blend",
+        "reports"
+      ]
+    },
+    {
+      "file": "workflows/blend-archive-at-the-end.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.blend-archive-at-the-end",
+      "tags": [
+        "blend",
+        "archive"
+      ]
+    },
+    {
+      "file": "workflows/blend-ask-for-missing.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.blend-ask-for-missing",
+      "tags": [
+        "blend",
+        "discovery",
+        "acquisition"
+      ]
     }
   ],
   "profiles": [
@@ -828,6 +870,32 @@
         "sonara",
         "bundle",
         "export"
+      ]
+    }
+  ],
+  "covers": [
+    {
+      "file": "covers/record-shelf.json",
+      "id": "io.github.open-sonara.cover.record-shelf",
+      "tags": [
+        "blend",
+        "covers"
+      ]
+    },
+    {
+      "file": "covers/round-table.json",
+      "id": "io.github.open-sonara.cover.round-table",
+      "tags": [
+        "blend",
+        "participants"
+      ]
+    },
+    {
+      "file": "covers/gig-poster.json",
+      "id": "io.github.open-sonara.cover.gig-poster",
+      "tags": [
+        "blend",
+        "minimal"
       ]
     }
   ]

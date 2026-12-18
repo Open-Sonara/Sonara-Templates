@@ -8,9 +8,13 @@ monitoring profile (format "sonara-collection-profile", format_version 1; the re
 ``collection_profile``) listed under ``profiles`` the same way. Each file in plans/ is a Sonara Migration plan
 preset (format "sonara-migration-plan", format_version 1; the template kind ``migration_plan``) listed under
 ``plans``: categories, modes and policies Sonara knows, and never a credential, an address, a path or an id of someone's
-server (the rules of Sonara's services/migrate/templates.py). The format and graph checks are the same as
-Sonara-Registry's scripts/check_registry.py (check_workflow, check_profile, check_migration_plan), so a template that
-passes here passes there; keep the two in step. Sonara itself checks the node types and their settings against its catalogue:
+server (the rules of Sonara's services/migrate/templates.py). Each file in covers/ is a cover design for Sonara Blend:
+a whole template of the registry's kind ``blend_artwork`` (Sonara 1.14.0 and later) listed under ``covers``, whose
+``content`` is the design file Sonara reads (format "sonara.blend_artwork", version 1: layout, pictures, colors and
+the name, never code, pictures or addresses), checked with the rules of Sonara's services/templates.py and
+services/blend/cover.py. The format and graph checks are the same as Sonara-Registry's scripts/check_registry.py
+(check_workflow, check_profile, check_migration_plan, check_cover), so a template that passes here passes there; keep
+the two in step. Sonara itself checks the node types and their settings against its catalogue:
 
     cd ../Sonara/server && uv run python -m sonara.services.flow.portable ../../Sonara-Templates/workflows/*.json
 
@@ -22,6 +26,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -377,6 +382,210 @@ def check_plan(where: str, data: Any) -> list[str]:
     return problems
 
 
+# Sonara Blend cover designs (Sonara 1.14.0, Phase 42; the template kind ``blend_artwork``). A file in covers/ is the
+# whole template (Sonara's services/templates.py TemplateManifest); its content is a design file (cover.py parse and
+# Design, read strictly: a number in quotes or 4.0 for 4 is refused). Keep in step with Sonara and check_registry.py.
+TEMPLATE_KEYS = {"id", "type", "kind", "name", "version", "author", "license", "description", "sonara_api_version",
+                 "minimum_sonara_version", "maximum_sonara_version", "tags", "content"}  # fmt: skip
+COVER_LICENSE, COVER_MIN_SONARA = "AGPL-3.0-or-later", (1, 14, 0)  # Blend's covers came with Sonara 1.14.0
+DESIGN_FORMAT, DESIGN_VERSION, DESIGN_MAX_BYTES = "sonara.blend_artwork", 1, 16 * 1024
+DESIGN_FILE_KEYS = {"format", "version", "name", "description", "design"}
+COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+# each part of a design: its fields, with the choices (a tuple), the whole numbers (a range) or the kind of value it
+# takes, and its default
+DESIGN_PARTS: dict[str, dict[str, tuple[Any, Any]]] = {
+    "layout": {"kind": (("grid", "row", "circles", "plain"), "grid"), "tiles": (range(1, 17), 4),
+               "gap": (range(0, 61), 0), "margin": (range(0, 201), 0), "radius": (range(0, 101), 0)},
+    "gradient": {"source": (("covers", "genre", "participants", "fixed"), "covers"), "colors": (list, []),
+                 "angle": (range(0, 360), 135), "shade": (range(0, 101), 60)},
+    "text": {"show": (bool, True), "position": (("top", "middle", "bottom"), "bottom"),
+             "align": (("left", "center", "right"), "left"), "size": (("small", "medium", "large"), "medium"),
+             "color": (COLOR, "#ffffff")},
+}  # fmt: skip
+DESIGN_SOURCES, MAX_DESIGN_SOURCES, MAX_DESIGN_COLORS = ("covers", "artists", "initials"), 3, 4
+
+
+def _line(value: str) -> str:
+    """Text on one line, as Sonara keeps a design's name (control characters and other spaces as spaces)."""
+    return " ".join("".join(" " if unicodedata.category(c)[0] in "CZ" else c for c in value).split())
+
+
+def _design_part(where: str, name: str, value: Any) -> tuple[dict[str, Any], list[str]]:
+    """One part of a design (layout, gradient or text) with its defaults filled in, and what's wrong with it."""
+    fields = DESIGN_PARTS[name]
+    if not isinstance(value, dict):
+        return {k: default for k, (_, default) in fields.items()}, [f"{where}.{name}: an object"]
+    problems = [f"{where}.{name}.{k}: unknown field" for k in value if k not in fields]
+    out: dict[str, Any] = {}
+    for key, (rule, default) in fields.items():
+        item, at = value.get(key, default), f"{where}.{name}.{key}"
+        out[key] = item
+        if isinstance(rule, tuple):
+            if not isinstance(item, str) or item not in rule:
+                problems.append(f"{at}: one of {', '.join(rule)}")
+        elif isinstance(rule, range):
+            if type(item) is not int or item not in rule:
+                problems.append(f"{at}: a whole number from {rule.start} to {rule.stop - 1}")
+        elif rule is bool:
+            if not isinstance(item, bool):
+                problems.append(f"{at}: true or false")
+        elif rule is COLOR:
+            if not isinstance(item, str) or not COLOR.fullmatch(item):
+                problems.append(f"{at}: a color like #1d4ed8")
+        elif not isinstance(item, list) or len(item) > MAX_DESIGN_COLORS or not all(
+                isinstance(c, str) and COLOR.fullmatch(c) for c in item):  # fmt: skip
+            problems.append(f"{at}: at most {MAX_DESIGN_COLORS} colors like #1d4ed8")
+    return out, problems
+
+
+def check_design(where: str, content: Any) -> list[str]:
+    """A Blend cover design file (the content of a ``blend_artwork`` template): the rules of Sonara's cover.parse and
+    its Design, so a design that passes here is one Sonara reads."""
+    if not isinstance(content, dict):
+        return [f"{where}: a Blend cover file (a JSON object)"]
+    try:
+        size = len(json.dumps(content, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    except (TypeError, ValueError, RecursionError):
+        return [f"{where}: values that aren't JSON"]
+    if size > DESIGN_MAX_BYTES:
+        return [f"{where}: a cover design is at most {DESIGN_MAX_BYTES // 1024} KB"]
+    if content.get("format") != DESIGN_FORMAT:
+        return [f'{where}.format: "{DESIGN_FORMAT}"']
+    version = content.get("version")
+    if isinstance(version, bool) or not isinstance(version, int) or not 1 <= version <= DESIGN_VERSION:
+        return [f"{where}.version: {DESIGN_VERSION} (the format's version)"]
+    problems = [f"{where}.{k}: unknown field" for k in sorted(set(content) - DESIGN_FILE_KEYS)]
+    name = content.get("name")
+    if not isinstance(name, str) or not 0 < len(_line(name)) <= 100:
+        problems.append(f"{where}.name: 1 to 100 characters")
+    description = content.get("description", "")
+    if not isinstance(description, str) or len(description) > 1000:
+        problems.append(f"{where}.description: text of at most 1000 characters")
+    design = content.get("design")
+    if not isinstance(design, dict):
+        return [*problems, f"{where}.design: an object (layout, sources, gradient, text)"]
+    here = f"{where}.design"
+    problems += [f"{here}.{k}: unknown field" for k in design if k not in (*DESIGN_PARTS, "sources")]
+    parts: dict[str, dict[str, Any]] = {}
+    for part in DESIGN_PARTS:
+        parts[part], wrong = _design_part(here, part, design.get(part, {}))
+        problems += wrong
+    sources = design.get("sources", ["covers"])
+    if not isinstance(sources, list) or len(sources) > MAX_DESIGN_SOURCES or not all(
+            isinstance(s, str) and s in DESIGN_SOURCES for s in sources):  # fmt: skip
+        problems.append(f"{here}.sources: at most {MAX_DESIGN_SOURCES} of {', '.join(DESIGN_SOURCES)}")
+        sources = None
+    if problems:
+        return problems
+    layout, gradient, text = parts["layout"], parts["gradient"], parts["text"]
+    if (gradient["source"] == "fixed") != bool(gradient["colors"]):
+        problems.append(f"{here}.gradient: colors belong to the source fixed, which needs at least one")
+    if sources is not None:
+        if len(set(sources)) != len(sources):
+            problems.append(f"{here}.sources: each one once")
+        if (layout["kind"] == "plain") == bool(sources):
+            problems.append(f"{here}.sources: at least one, and none for the layout plain")
+    if layout["kind"] == "circles" and text["show"] and text["position"] == "middle":
+        problems.append(f"{here}.text.position: top or bottom with the layout circles")
+    return problems
+
+
+def check_cover(where: str, data: Any, template_id: str | None = None) -> list[str]:
+    """An official cover design: the whole ``blend_artwork`` template as Sonara's services/templates.py reads it
+    (fields, lengths, versions), for Sonara 1.14.0 or later, with the design file as its content (:func:`check_design`),
+    whose name and description are the template's. ``template_id``: the id templates.json lists it under."""
+    if not isinstance(data, dict):
+        return [f"{where}: a template (a JSON object)"]
+    problems = [f"{where}.{k}: unknown field" for k in sorted(set(data) - TEMPLATE_KEYS)]
+    text = {k: v.strip() if isinstance(v, str) else v for k, v in data.items()}  # Sonara trims texts
+    if not isinstance(text.get("id"), str) or not ID.fullmatch(text["id"]) or len(text["id"]) > 64:
+        problems.append(f"{where}.id: a reverse-DNS style id of at most 64 characters")
+    elif template_id is not None and text["id"] != template_id:
+        problems.append(f"{where}.id: {text['id']}, but templates.json lists it as {template_id}")
+    if text.get("type", "template") != "template":
+        problems.append(f'{where}.type: "template"')
+    if text.get("kind") != "blend_artwork":
+        problems.append(f'{where}.kind: "blend_artwork"')
+    if not isinstance(text.get("name"), str) or not 0 < len(text["name"]) <= 100:
+        problems.append(f"{where}.name: 1 to 100 characters")
+    if not isinstance(text.get("description"), str) or not 0 < len(text["description"]) <= 1000:
+        problems.append(f"{where}.description: what it looks like, at most 1000 characters")
+    for key, most in (("author", 200), ("license", 64)):
+        if not isinstance(text.get(key, ""), str) or len(text.get(key, "")) > most:
+            problems.append(f"{where}.{key}: at most {most} characters")
+    if text.get("license") != COVER_LICENSE:
+        problems.append(f"{where}.license: {COVER_LICENSE}, like the other official templates")
+    if text.get("sonara_api_version", "1") != "1":
+        problems.append(f'{where}.sonara_api_version: "1"')
+    for key in ("version", "minimum_sonara_version", "maximum_sonara_version"):
+        value = text.get(key, "1.0.0" if key == "minimum_sonara_version" else None)
+        if (value is not None or key == "version") and (
+            not isinstance(value, str) or len(value) > 32 or not SEMVER.fullmatch(value)
+        ):
+            problems.append(f"{where}.{key}: a version like 1.14.0")
+    found = SEMVER.fullmatch(str(text.get("minimum_sonara_version", "")))
+    if found and tuple(int(found.group(n)) for n in (1, 2, 3)) < COVER_MIN_SONARA:
+        problems.append(f"{where}.minimum_sonara_version: 1.14.0 or later (Sonara Blend's covers came with 1.14.0)")
+    tags = data.get("tags", [])
+    if not isinstance(tags, list) or len(tags) > 10 or any(
+            not isinstance(t, str) or not t.strip() or len(t.strip()) > 40 for t in tags):  # fmt: skip
+        problems.append(f"{where}.tags: at most 10 tags of 1 to 40 characters")
+    content = data.get("content")
+    problems += check_design(f"{where}.content", content)
+    if isinstance(content, dict):
+        for key in ("name", "description"):
+            if isinstance(content.get(key), str) and isinstance(text.get(key), str) and content[key] != data[key]:
+                problems.append(f"{where}.content.{key}: the same as the template's {key}")
+    return problems
+
+
+def _check_covers(root: Path, listing: dict[str, Any], readme: str, ids: set[str]) -> list[str]:
+    """Sonara Blend cover designs listed under ``covers`` (ids ``io.github.open-sonara.cover.<name>``)."""
+    problems: list[str] = []
+    items = listing.get("covers", [])
+    if not isinstance(items, list):
+        return ["templates.json: covers is a list"]
+    files: set[str] = set()
+    for n, item in enumerate(items):
+        where = f"templates.json covers[{n}]"
+        if not isinstance(item, dict):
+            problems.append(f"{where}: an object")
+            continue
+        template_id, file = str(item.get("id", "")), str(item.get("file", ""))
+        if (
+            not ID.fullmatch(template_id)
+            or not template_id.startswith("io.github.open-sonara.cover.")
+            or len(template_id) > 64
+        ):
+            problems.append(f"{where}.id: io.github.open-sonara.cover.<name> (at most 64 characters)")
+        if template_id in ids:
+            problems.append(f"{where}.id: {template_id} is listed twice")
+        ids.add(template_id)
+        tags = item.get("tags", [])
+        if not isinstance(tags, list) or len(tags) > 10 or any(not isinstance(t, str) or not 0 < len(t) <= 40
+                                                               for t in tags):  # fmt: skip
+            problems.append(f"{where}.tags: at most 10 tags of 1 to 40 characters")
+        if not re.fullmatch(r"covers/[a-z0-9][a-z0-9-]*\.json", file):
+            problems.append(f"{where}.file: covers/<name>.json")
+            continue
+        files.add(file)
+        try:
+            cover = json.loads((root / file).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            problems.append(f"{file}: missing or not valid JSON")
+            continue
+        problems += check_cover(file, cover, template_id)
+        if isinstance(cover, dict) and cover.get("tags", []) != tags:
+            problems.append(f"{file}.tags: the same as in templates.json")
+        if file.removeprefix("covers/") not in readme:
+            problems.append(f"README.md: list {file}")
+    if (root / "covers").is_dir():
+        for path in sorted((root / "covers").glob("*.json")):
+            if path.relative_to(root).as_posix() not in files:
+                problems.append(f"{path.relative_to(root).as_posix()}: not listed in templates.json")
+    return problems
+
+
 def _check_profiles(root: Path, listing: dict[str, Any], readme: str, ids: set[str]) -> list[str]:
     problems: list[str] = []
     items = listing.get("profiles", [])
@@ -523,6 +732,7 @@ def check_repository(root: Path = ROOT) -> list[str]:
             problems.append(f"{path.relative_to(root).as_posix()}: not listed in templates.json")
     problems += _check_profiles(root, listing, readme, ids)
     problems += _check_plans(root, listing, readme, ids)
+    problems += _check_covers(root, listing, readme, ids)
     return problems
 
 
