@@ -84,6 +84,12 @@ The official workflow templates of **Sonara Flow**, the automation engine of [So
 | Weekly Blend Digest | [`blend-weekly-digest.sonara-flow.json`](workflows/blend-weekly-digest.sonara-flow.json) | personal | When a Blend you're in has a new playlist, tell everyone in it how many tracks it has, how many of them are new and how well your music fits together; at most once a week (Sonara 1.14.0 and later). |
 | Archive a Blend When It Ends | [`blend-archive-at-the-end.sonara-flow.json`](workflows/blend-archive-at-the-end.sonara-flow.json) | personal | On the day you choose (after the party or the trip): keep the last playlist, make the Rewind of everything you listened to together, tell everyone and archive the Blend. The Blend and the day are chosen when you use it (Sonara 1.14.0 and later). |
 | Ask for Missing Tracks | [`blend-ask-for-missing.sonara-flow.json`](workflows/blend-ask-for-missing.sonara-flow.json) | personal | When at least half of a Blend's participants, and at least two, like a new discovery that isn't in the library, request it from an authorized source (a wishlist entry when you may not request downloads) (Sonara 1.14.0 and later). |
+| Monthly Storage Report | [`insights-monthly-storage-report.sonara-flow.json`](workflows/insights-monthly-storage-report.sonara-flow.json) | system | On the 15th of every month, a storage report with the estimated and projected cost of the billing period. When that is over the monthly allowance, the administrators get what could save space and are asked whether background transfers should pause until the next billing period; without a yes nothing changes (Sonara 1.15.0 and later). |
+| Library Completeness Watch | [`insights-completeness-watch.sonara-flow.json`](workflows/insights-completeness-watch.sonara-flow.json) | system | When the library's completeness in Insights falls (artwork, genres, release dates and so on), scan the library folders and tell the library managers how far it fell and how many tracks are incomplete (Sonara 1.15.0 and later). |
+| A Dashboard, Every Month | [`insights-dashboard-every-month.sonara-flow.json`](workflows/insights-dashboard-every-month.sonara-flow.json) | personal | On the first of every month, keep one of your dashboards as it is at that moment, to look back at later (Sonara 1.15.0 and later). |
+| My Listening History as a File | [`insights-monthly-history-file.sonara-flow.json`](workflows/insights-monthly-history-file.sonara-flow.json) | personal | On the second of every month, last month's listening history as a file (JSON Lines) on your Exports page; nothing is sent anywhere (Sonara 1.15.0 and later). |
+| A Playlist for Every New Genre | [`insights-new-genre-playlist.sonara-flow.json`](workflows/insights-new-genre-playlist.sonara-flow.json) | personal | The first time you play a genre, a playlist with that track and similar ones from the library. Nothing is downloaded (Sonara 1.15.0 and later). |
+| A Playlist from Every Report | [`insights-playlist-from-report.sonara-flow.json`](workflows/insights-playlist-from-report.sonara-flow.json) | personal | When a report you choose is ready and lists at least ten tracks, fill a playlist of yours with them (Sonara 1.15.0 and later). |
 
 System templates are for people who manage Flow (`flow.manage`); for anyone else Sonara imports them as personal workflows when their steps allow it.
 
@@ -167,6 +173,12 @@ System templates are for people who manage Flow (`flow.manage`); for anyone else
 | Weekly Blend Digest | `trigger.blend.refreshed` |  | `action.blend.notify` |
 | Archive a Blend When It Ends | `trigger.schedule` |  | `action.blend.create_snapshot`, `action.blend.recap`, `action.blend.notify`, `action.blend.archive` |
 | Ask for Missing Tracks | `trigger.blend.discovery_liked` |  | `action.blend.request_acquisition` |
+| Monthly Storage Report | `trigger.schedule` | `logic.if`, `logic.approval` | `action.storage.report`, `action.storage.suggestions`, `action.notify.admin_alert`, `action.storage.pause_background` |
+| Library Completeness Watch | `trigger.insights.completeness_dropped` | `logic.if` | `action.library.scan`, `action.notify.admin_alert` |
+| A Dashboard, Every Month | `trigger.schedule` |  | `action.insights.dashboard_snapshot` |
+| My Listening History as a File | `trigger.schedule` |  | `action.insights.export` |
+| A Playlist for Every New Genre | `trigger.insights.genre_discovered` | `logic.foreach` | `action.discover.similar_tracks`, `action.playlist.create`, `action.playlist.add_track` |
+| A Playlist from Every Report | `trigger.insights.report_ready` | `logic.if`, `condition.insights.report_number` | `action.insights.playlist_from_report` |
 
 Condition fields: `track.genre`, `track.mood`, `track.has_duplicates`, `track.has_music_video`, `listening.skip_count`, `listening.play_count`, `track.exists_locally`, `track.cached`, `track.audio_quality`, `track.has_cloud_replica`, `system.remaining_bandwidth_bytes`, `playback.connection`, Sonara Collections' `collection.kind`, `collection.missing`, `collection.monitored`, `collection.acquisition_allowed`, `artist.monitored`, `album.complete`, Sonara Quality's `track.quality_compliance`, `track.integrity_status`, `track.has_verified_backup`, `quality_candidate.lossless`, Sonara Watch's `release.followed`, `release.monitored`, `release.upcoming`, `release.confirmed`, `release.date_precision`, Sonara Migration's `migration.media_mode`, Sonara Blend's `blend_track.available`, `blend_track.discovery_status`, `blend_track.quality_compliance`, and expressions on step outputs and event data (`expr:nodes.<id>.count`, `expr:trigger.percent`).
 
@@ -185,6 +197,8 @@ The Sonara Vault templates (Sonara 1.12.0, Phase 40) never restore, delete or ov
 The Sonara Time Machine templates (Sonara 1.13.0, Phase 41) are personal and act on your own listening history only. They need nothing chosen when you use them (no `needs_setup`), only Time Machine turned on, and its automation for the events of its daily run (memories of the day, anniversaries). Soundtracks, collections and Rewinds are made from plays Sonara knows of, and nothing is downloaded: Restore My Memories' wishlist step only adds to your wishlist, and it's off until you turn it on. Their notifications are Time Machine's own, behind “Person allows Time Machine notifications”: sent only when you've turned Time Machine notifications on, held during your quiet hours, never twice for the same thing, with dates and counts but no names of recordings or artists. Schedules are in UTC (the monthly ones run on the 2nd at 12:00 UTC, the 2nd everywhere); today, last month and last year are in your time zone.
 
 The Sonara Blend templates (Sonara 1.14.0, Phase 42) are personal and act on Blends you're in. A step does only what your place in that Blend allows, checked when it runs (making a playlist, keeping one, suggesting, configuring or archiving), and a workflow can't change who is in a Blend, their roles or what they share. Requests for discoveries go through your permissions, the authorized sources, your limits and the workflow's daily acquisitions: without permission to request downloads they become wishlist entries, and one request is made whoever asks. Messages to a Blend's participants are Sonara Blend's own notifications (category Blend, which each person can turn off): sent once per key, also when several participants use the same template, at most ten a day to one Blend, and a message about a track only to people who may see it. Archive a Blend When It Ends asks for the Blend and the day when you use it (`needs_setup`); the others start from Blend events and need nothing chosen.
+
+The Sonara Insights templates (Sonara 1.15.0, Phase 43) keep numbers, make playlists and tell you about changes; they never download, delete or share anything. Two steps reach further: Library Completeness Watch scans the library folders, and Monthly Storage Report pauses background transfers, but only after an administrator said yes. The personal ones act on your own dashboards, reports and listening history. A Dashboard, Every Month asks for the dashboard when you use it, and A Playlist from Every Report for the playlist (`needs_setup`): its tracks are replaced each time, and its variables say which report it is about and which of the report's widgets has the tracks. Library Completeness Watch starts when completeness falls by the number of points set in Settings → Insights, and the costs in Monthly Storage Report are Sonara's estimates, not the provider's bill. Schedules are in UTC; “last month” is in your time zone.
 
 ## Monitoring profiles
 
@@ -233,6 +247,42 @@ Cover designs for Sonara Blend (Sonara 1.14.0, Phase 42), the registry's templat
 
 They're listed under `covers` in [`templates.json`](templates.json) (ids `io.github.open-sonara.cover.<name>`) and checked by `scripts/check_templates.py` with the rules Sonara applies to a template and its design (the layouts, sources, colors and text it knows, at most 16 pictures and 16 KB, no unknown fields), for Sonara 1.14.0 and later.
 
+## Dashboards
+
+Dashboards for Sonara Insights (Sonara 1.15.0, Phase 43), the registry's template kind `insights_dashboard`. Each file is a whole template, whose `content` is what Sonara writes when you export a dashboard (format `sonara-insights`, version 1): its sections and widgets, and what each widget asks. Using one (Templates in Sonara; it needs `insights.use`) makes a dashboard of your own, with your own numbers, to change as you like. These two ask about your own listening and devices only, so nobody needs any other permission for them.
+
+| Dashboard | File | What it shows |
+|-----------|------|---------------|
+| Listening habits | [`listening-habits.json`](dashboards/listening-habits.json) | The last 90 days against the 90 before: how many sessions and how long, when they begin, your week hour by hour, what you hear to the end and what you skip, which devices and apps you use, what you start music from and what you play on repeat. |
+| Devices and data | [`devices-and-data.json`](dashboards/devices-and-data.json) | The last 30 days against the 30 before: how much data your music takes at home and away, by device and by day, in what quality it arrives on each device, and where you listen. |
+
+They're listed under `dashboards` in [`templates.json`](templates.json) (ids `io.github.open-sonara.dashboard.<name>`).
+
+## Reports
+
+Reports for Sonara Insights (Sonara 1.15.0, Phase 43), the registry's template kind `insights_report`: whole templates too, whose `content` is an exported report (the same format) with a suggested schedule. Using one (Templates in Sonara; it needs `insights.use`) makes a report of your own. It doesn't run by itself until you turn it on; the times are in your time zone.
+
+| Report | File | Suggested | What it says |
+|--------|------|-----------|--------------|
+| My month in music | [`month-in-music.json`](reports/month-in-music.json) | on the 1st of every month | The month that just ended against the one before: time, plays and active days, the tracks, artists, albums and genres of the month, your sessions, and what you heard for the first time. |
+| New and not yet heard | [`new-and-unheard.json`](reports/new-and-unheard.json) | every Friday | What came into the library in the last 30 days that you haven't played yet, by album, artist and genre, and what has been waiting for one to three months. |
+
+They're listed under `reports` in [`templates.json`](templates.json) (ids `io.github.open-sonara.report.<name>`). With the workflow A Playlist from Every Report, My month in music also makes a playlist: the tracks are in its widget `tracks`.
+
+## Card designs
+
+Designs for the statistics cards of Sonara Insights (Sonara 1.15.0, Phase 43), the pictures you can share: your favorite track, your top artists, a month's listening time and so on. The registry's template kind is `insights_card`. Each file is a whole template, whose `content` is the design file Sonara reads (format `sonara.insights_card`, version 1): the shape, how words and pictures are placed, the colors, and whether the period and your name are shown. A design is data only: no code, pictures, file names or addresses. Using one (Templates in Sonara; it needs `insights.use`) keeps it with your card designs, where you can also change its shape. None of these shows your name unless you turn that on.
+
+| Design | File | What it looks like |
+|--------|------|--------------------|
+| Postcard | [`postcard.json`](cards/postcard.json) | Dark brown on warm paper with brick-red bars, the artwork beside the words. Wide (1200 by 630), like the previews in chats and forums. |
+| Neon night | [`neon-night.json`](cards/neon-night.json) | Large centered words on violet and midnight blue, with the artwork blurred behind them and cyan bars. Tall (1080 by 1920), for stories. |
+| Liner notes | [`liner-notes.json`](cards/liner-notes.json) | Cream words on bottle green with mustard bars, like the inside of a record sleeve. Square (1080 by 1080). |
+
+They're listed under `cards` in [`templates.json`](templates.json) (ids `io.github.open-sonara.card.<name>`).
+
+`scripts/check_templates.py` checks all three kinds with the rules Sonara applies, for Sonara 1.15.0 and later: dashboards and reports never hold an id, a time zone or an address of someone's server, and a card's words and bars have to be readable on its background. What the widgets ask for only Sonara knows, so use a dashboard or a report on a server before you commit it.
+
 ## How they reach Sonara
 
 Sonara lists workflow templates from the [Sonara registry](https://github.com/Open-Sonara/Sonara-Registry) it reads (`SONARA_REGISTRY_URL`): Flow → New → Templates, or `GET /api/v1/flow/templates`. The registry's build script copies the templates listed in [`templates.json`](templates.json) from a checkout of this repository:
@@ -242,7 +292,7 @@ cd Sonara-Registry
 python scripts/build_registry.py --workflows ../Sonara-Templates --key <official key>
 ```
 
-Each file becomes the `content` of a registry template of kind `workflow` (its `tags` and the file's `requires` go into the registry entry), released for its `version` and signed with the official key, so Sonara shows it as official and checks its checksum and signature before anyone uses it. Changing a template means bumping its `version`: the build refuses a changed file with an old version. Monitoring profiles and migration plans come in the same way, as templates of kind `collection_profile` and `migration_plan`; a cover design's file already is the whole template (kind `blend_artwork`), released and signed as it is.
+Each file becomes the `content` of a registry template of kind `workflow` (its `tags` and the file's `requires` go into the registry entry), released for its `version` and signed with the official key, so Sonara shows it as official and checks its checksum and signature before anyone uses it. Changing a template means bumping its `version`: the build refuses a changed file with an old version. Monitoring profiles and migration plans come in the same way, as templates of kind `collection_profile` and `migration_plan`; the files of cover designs, dashboards, reports and card designs already are whole templates (kinds `blend_artwork`, `insights_dashboard`, `insights_report` and `insights_card`), released and signed as they are.
 
 You can also import a file directly: Flow → Import in Sonara, or `POST /api/v1/flow/import`. Imported workflows never run before you review, publish and turn them on.
 

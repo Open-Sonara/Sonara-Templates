@@ -706,6 +706,59 @@
         "discovery",
         "acquisition"
       ]
+    },
+    {
+      "file": "workflows/insights-monthly-storage-report.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.insights-monthly-storage-report",
+      "tags": [
+        "storage",
+        "costs",
+        "reports",
+        "insights"
+      ]
+    },
+    {
+      "file": "workflows/insights-completeness-watch.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.insights-completeness-watch",
+      "tags": [
+        "library",
+        "metadata",
+        "insights"
+      ]
+    },
+    {
+      "file": "workflows/insights-dashboard-every-month.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.insights-dashboard-every-month",
+      "tags": [
+        "insights",
+        "reports"
+      ]
+    },
+    {
+      "file": "workflows/insights-monthly-history-file.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.insights-monthly-history-file",
+      "tags": [
+        "insights",
+        "export"
+      ]
+    },
+    {
+      "file": "workflows/insights-new-genre-playlist.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.insights-new-genre-playlist",
+      "tags": [
+        "insights",
+        "playlists",
+        "discovery"
+      ]
+    },
+    {
+      "file": "workflows/insights-playlist-from-report.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.insights-playlist-from-report",
+      "tags": [
+        "insights",
+        "playlists",
+        "reports"
+      ]
     }
   ],
   "profiles": [
@@ -896,6 +949,75 @@
       "tags": [
         "blend",
         "minimal"
+      ]
+    }
+  ],
+  "dashboards": [
+    {
+      "file": "dashboards/listening-habits.json",
+      "id": "io.github.open-sonara.dashboard.listening-habits",
+      "tags": [
+        "insights",
+        "listening",
+        "habits"
+      ]
+    },
+    {
+      "file": "dashboards/devices-and-data.json",
+      "id": "io.github.open-sonara.dashboard.devices-and-data",
+      "tags": [
+        "insights",
+        "devices",
+        "bandwidth"
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "file": "reports/month-in-music.json",
+      "id": "io.github.open-sonara.report.month-in-music",
+      "tags": [
+        "insights",
+        "listening",
+        "monthly"
+      ]
+    },
+    {
+      "file": "reports/new-and-unheard.json",
+      "id": "io.github.open-sonara.report.new-and-unheard",
+      "tags": [
+        "insights",
+        "library",
+        "weekly"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "file": "cards/postcard.json",
+      "id": "io.github.open-sonara.card.postcard",
+      "tags": [
+        "insights",
+        "cards",
+        "light"
+      ]
+    },
+    {
+      "file": "cards/neon-night.json",
+      "id": "io.github.open-sonara.card.neon-night",
+      "tags": [
+        "insights",
+        "cards",
+        "dark"
+      ]
+    },
+    {
+      "file": "cards/liner-notes.json",
+      "id": "io.github.open-sonara.card.liner-notes",
+      "tags": [
+        "insights",
+        "cards",
+        "dark"
       ]
     }
   ]
