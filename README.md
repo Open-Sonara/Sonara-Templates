@@ -90,6 +90,12 @@ The official workflow templates of **Sonara Flow**, the automation engine of [So
 | My Listening History as a File | [`insights-monthly-history-file.sonara-flow.json`](workflows/insights-monthly-history-file.sonara-flow.json) | personal | On the second of every month, last month's listening history as a file (JSON Lines) on your Exports page; nothing is sent anywhere (Sonara 1.15.0 and later). |
 | A Playlist for Every New Genre | [`insights-new-genre-playlist.sonara-flow.json`](workflows/insights-new-genre-playlist.sonara-flow.json) | personal | The first time you play a genre, a playlist with that track and similar ones from the library. Nothing is downloaded (Sonara 1.15.0 and later). |
 | A Playlist from Every Report | [`insights-playlist-from-report.sonara-flow.json`](workflows/insights-playlist-from-report.sonara-flow.json) | personal | When a report you choose is ready and lists at least ten tracks, fill a playlist of yours with them (Sonara 1.15.0 and later). |
+| A Collection for a Playlist | [`visualizer-collection-for-a-playlist.sonara-flow.json`](workflows/visualizer-collection-for-a-playlist.sonara-flow.json) | personal | When a song of a playlist you choose starts while the Visualizer is open, the presets of a collection you choose take turns there (Sonara 1.16.0 and later). |
+| Evening on the TV | [`visualizer-evening-on-the-tv.sonara-flow.json`](workflows/visualizer-evening-on-the-tv.sonara-flow.json) | personal | When you start music on a television after 22:00, the Visualizer opens there as a calm display (Aurora, at 30% brightness, in the colors of the cover); at most once in six hours (Sonara 1.16.0 and later). |
+| Lights with the Music | [`visualizer-lights-with-music.sonara-flow.json`](workflows/visualizer-lights-with-music.sonara-flow.json) | personal | While music plays, the lights you may use move with it; when your queue ends they go back to how they were. Only with lights an administrator added (Sonara 1.16.0 and later). |
+| Metal Is Intense | [`visualizer-metal-is-intense.sonara-flow.json`](workflows/visualizer-metal-is-intense.sonara-flow.json) | personal | When a metal song starts while the Visualizer is open, it changes to Pulse at full intensity (Sonara 1.16.0 and later). |
+| Particles for Nightcore | [`visualizer-nightcore-particles.sonara-flow.json`](workflows/visualizer-nightcore-particles.sonara-flow.json) | personal | When a nightcore version starts while the Visualizer is open, it changes to Stardust (Sonara 1.16.0 and later). |
+| Tell Me About Failed Presets | [`visualizer-failed-presets.sonara-flow.json`](workflows/visualizer-failed-presets.sonara-flow.json) | personal | A notification when a preset can't be drawn on one of your devices and a simpler picture took its place; at most once an hour (Sonara 1.16.0 and later). |
 
 System templates are for people who manage Flow (`flow.manage`); for anyone else Sonara imports them as personal workflows when their steps allow it.
 
@@ -179,8 +185,14 @@ System templates are for people who manage Flow (`flow.manage`); for anyone else
 | My Listening History as a File | `trigger.schedule` |  | `action.insights.export` |
 | A Playlist for Every New Genre | `trigger.insights.genre_discovered` | `logic.foreach` | `action.discover.similar_tracks`, `action.playlist.create`, `action.playlist.add_track` |
 | A Playlist from Every Report | `trigger.insights.report_ready` | `logic.if`, `condition.insights.report_number` | `action.insights.playlist_from_report` |
+| A Collection for a Playlist | `trigger.playback.started` | `logic.if` | `action.visualizer.collection` |
+| Evening on the TV | `trigger.playback.started` |  | `action.visualizer.start`, `action.visualizer.look`, `action.visualizer.palette` |
+| Lights with the Music | `trigger.playback.started`, `trigger.playback.queue_finished` |  | `action.visualizer.lights_on`, `action.visualizer.lights_off` |
+| Metal Is Intense | `trigger.playback.started` |  | `action.visualizer.preset`, `action.visualizer.look` |
+| Particles for Nightcore | `trigger.playback.started` |  | `action.visualizer.preset` |
+| Tell Me About Failed Presets | `trigger.visualizer.error` |  | `action.notify.in_app` |
 
-Condition fields: `track.genre`, `track.mood`, `track.has_duplicates`, `track.has_music_video`, `listening.skip_count`, `listening.play_count`, `track.exists_locally`, `track.cached`, `track.audio_quality`, `track.has_cloud_replica`, `system.remaining_bandwidth_bytes`, `playback.connection`, Sonara Collections' `collection.kind`, `collection.missing`, `collection.monitored`, `collection.acquisition_allowed`, `artist.monitored`, `album.complete`, Sonara Quality's `track.quality_compliance`, `track.integrity_status`, `track.has_verified_backup`, `quality_candidate.lossless`, Sonara Watch's `release.followed`, `release.monitored`, `release.upcoming`, `release.confirmed`, `release.date_precision`, Sonara Migration's `migration.media_mode`, Sonara Blend's `blend_track.available`, `blend_track.discovery_status`, `blend_track.quality_compliance`, and expressions on step outputs and event data (`expr:nodes.<id>.count`, `expr:trigger.percent`).
+Condition fields: `track.genre`, `track.mood`, `track.has_duplicates`, `track.has_music_video`, `listening.skip_count`, `listening.play_count`, `track.exists_locally`, `track.cached`, `track.audio_quality`, `track.has_cloud_replica`, `system.remaining_bandwidth_bytes`, `playback.connection`, Sonara Collections' `collection.kind`, `collection.missing`, `collection.monitored`, `collection.acquisition_allowed`, `artist.monitored`, `album.complete`, Sonara Quality's `track.quality_compliance`, `track.integrity_status`, `track.has_verified_backup`, `quality_candidate.lossless`, Sonara Watch's `release.followed`, `release.monitored`, `release.upcoming`, `release.confirmed`, `release.date_precision`, Sonara Migration's `migration.media_mode`, Sonara Blend's `blend_track.available`, `blend_track.discovery_status`, `blend_track.quality_compliance`, Sonara Visualizer's `device.type`, `track.energy`, `track.danceability`, `track.loudness`, `user.theme`, `user.appearance`, `visualizer.preset`, `visualizer.mode`, `visualizer.backend`, and expressions on step outputs and event data (`expr:nodes.<id>.count`, `expr:trigger.percent`).
 
 The bandwidth and cost templates (Sonara 1.6.0, Phase 34) never hold storage credentials or a location: the location each one copies to, prefers or suspends is listed in `needs_setup` and chosen when you use it. The events they start on (bandwidth, budget, quota) come from Sonara's allowances and estimated costs; streaming variants and suspending cloud playback need those features set up on the server.
 
@@ -199,6 +211,8 @@ The Sonara Time Machine templates (Sonara 1.13.0, Phase 41) are personal and act
 The Sonara Blend templates (Sonara 1.14.0, Phase 42) are personal and act on Blends you're in. A step does only what your place in that Blend allows, checked when it runs (making a playlist, keeping one, suggesting, configuring or archiving), and a workflow can't change who is in a Blend, their roles or what they share. Requests for discoveries go through your permissions, the authorized sources, your limits and the workflow's daily acquisitions: without permission to request downloads they become wishlist entries, and one request is made whoever asks. Messages to a Blend's participants are Sonara Blend's own notifications (category Blend, which each person can turn off): sent once per key, also when several participants use the same template, at most ten a day to one Blend, and a message about a track only to people who may see it. Archive a Blend When It Ends asks for the Blend and the day when you use it (`needs_setup`); the others start from Blend events and need nothing chosen.
 
 The Sonara Insights templates (Sonara 1.15.0, Phase 43) keep numbers, make playlists and tell you about changes; they never download, delete or share anything. Two steps reach further: Library Completeness Watch scans the library folders, and Monthly Storage Report pauses background transfers, but only after an administrator said yes. The personal ones act on your own dashboards, reports and listening history. A Dashboard, Every Month asks for the dashboard when you use it, and A Playlist from Every Report for the playlist (`needs_setup`): its tracks are replaced each time, and its variables say which report it is about and which of the report's widgets has the tracks. Library Completeness Watch starts when completeness falls by the number of points set in Settings → Insights, and the costs in Monthly Storage Report are Sonara's estimates, not the provider's bill. Schedules are in UTC; “last month” is in your time zone.
+
+The Sonara Visualizer templates (Sonara 1.16.0, Phase 44) are personal and act on your own devices only: they open, close or change the Visualizer on the device that plays, over Sonara Connect, and a step fails (or lets the workflow go on, where it says so) when that device isn't connected or the Visualizer isn't open there. They never download, delete or share anything. What a step changes is checked when it runs: you may play music, the Visualizer is on for the server and for you, you can still see the preset or collection, and a preset that flashes strongly never starts by itself on a device where nobody accepted the warning. A Collection for a Playlist asks for the playlist and the collection when you use it (`needs_setup`); Lights with the Music needs lights an administrator added and `visualizer.use`. Times are in your time zone.
 
 ## Monitoring profiles
 
@@ -283,6 +297,44 @@ They're listed under `cards` in [`templates.json`](templates.json) (ids `io.gith
 
 `scripts/check_templates.py` checks all three kinds with the rules Sonara applies, for Sonara 1.15.0 and later: dashboards and reports never hold an id, a time zone or an address of someone's server, and a card's words and bars have to be readable on its background. What the widgets ask for only Sonara knows, so use a dashboard or a report on a server before you commit it.
 
+## Visualizer presets
+
+Presets for Sonara Visualizer (Sonara 1.16.0, Phase 44), the registry's template kind `visualizer_preset`. Each file is a whole template, whose `content` is a preset file as Sonara exports it (format `sonara.visualizer.preset`, version 1): layers, effects, colors, what the sound moves and the controls a listener sees. These three use only the layers and effects that come with Sonara, so they hold no shader code and no pictures, and they draw with WebGL 2 or without it. Using one (Templates in Sonara; it needs `visualizer.use`) adds it to your presets; a new version updates it and keeps your changes where they still fit.
+
+| Preset | File | What it looks like | Flashing, motion |
+|--------|------|--------------------|------------------|
+| Night clock | [`night-clock.json`](visuals/night-clock.json) | The time and the date in large, thin numbers over slowly moving dark clouds, specks of light rising that glow brighter when the music is louder, and the song in a corner. Darker between 22 and 6 o'clock; for a television or a screen beside the bed. | none, low |
+| Paper garden | [`paper-garden.json`](visuals/paper-garden.json) | Flowers of thin colored lines on warm paper, turning slowly in rings, with a ripple now and then; the bass lets them grow a little. Light colors for the daytime. | none, low |
+| Rain on the window | [`rain-on-the-window.json`](visuals/rain-on-the-window.json) | The cover, blurred as if seen through a window, with rain running down in front of it and drops on the glass; the louder the music, the heavier the rain. The song at the bottom. | none, low |
+
+They're listed under `visuals` in [`templates.json`](templates.json) (ids `io.github.open-sonara.visual.<name>`).
+
+## Visualizer collections
+
+A collection lets presets take turns (the kind `visualizer_collection`; format `sonara.visualizer.collection`, version 1): which ones, how often, when the next one comes and how it comes in. A collection file can bring presets of its own; this one only names presets that come with Sonara. Using it (it needs `visualizer.use`) makes a collection of your own.
+
+| Collection | File | What it does |
+|------------|------|--------------|
+| Calm evening | [`calm-evening.json`](visual-collections/calm-evening.json) | Aurora, Ocean, Sakura, Nebula, Ambient and Orrery take turns, a new one with every song, in a random order with a slow crossfade. None of them flashes. |
+
+They're listed under `visual_collections` in [`templates.json`](templates.json) (ids `io.github.open-sonara.visuals.<name>`).
+
+## Timelines
+
+A timeline (the kind `visualizer_timeline`; format `sonara.visualizer.timeline`, version 1) changes presets, colors and values at times of one recording, and names that recording (title and artist, ISRC or MusicBrainz id). There are no official ones: a timeline fits only the song it was made for, and its times can only be set by somebody who listened to that recording. The check knows the kind, so timelines can be added here under `timelines` (folder `timelines/`, ids `io.github.open-sonara.timeline.<name>`); they may only use presets that come with Sonara.
+
+## Overlays
+
+Overlays show the Visualizer and what plays in streaming software, as a browser source (the kind `visualizer_overlay`). The file's `content` is an overlay's options: its size, the preset it draws (one that comes with Sonara, or the one the player shows), its elements and what of the song it may show. It never names a device. Using one (it needs `visualizer.use`) makes a new overlay with an address of its own every time; it shows something only while the server and your privacy settings allow overlays.
+
+| Overlay | File | What it shows |
+|---------|------|---------------|
+| Lower third | [`lower-third.json`](overlays/lower-third.json) | The cover, the title and the artist and how far the song is in the lower left corner, with the bars of the Minimal preset along the bottom edge, on a transparent page of 1920 by 1080. Nothing shows while nothing plays. |
+
+They're listed under `overlays` in [`templates.json`](templates.json) (ids `io.github.open-sonara.overlay.<name>`).
+
+`scripts/check_templates.py` checks the four kinds with the rules Sonara applies, for Sonara 1.16.0 and later, read strictly: no unknown fields, no text Sonara would change, at most 400 KB with pictures inside, and never an address or an id of someone's server. The layers, effects, parameters and limits come from `scripts/visualizer_catalog.json`, a copy of the engine's catalog in Sonara (`server/sonara/services/visualizer/catalog.json`; copy it again when Sonara's changes). How much a preset flashes and moves is worked out the way Sonara does it, from its layers, effects and what the sound moves, and a preset may say more, never less. Official presets are originals under AGPL-3.0-or-later (none converted from MilkDrop or based on another preset) and say how much they flash and move. What the check can't tell offline: what shader code draws, how the pictures inside a file look, whether an overlay's controls fit its preset, and whether a timeline's times fit its recording. Open a preset in Sonara before you commit it.
+
 ## How they reach Sonara
 
 Sonara lists workflow templates from the [Sonara registry](https://github.com/Open-Sonara/Sonara-Registry) it reads (`SONARA_REGISTRY_URL`): Flow → New → Templates, or `GET /api/v1/flow/templates`. The registry's build script copies the templates listed in [`templates.json`](templates.json) from a checkout of this repository:
@@ -292,7 +344,7 @@ cd Sonara-Registry
 python scripts/build_registry.py --workflows ../Sonara-Templates --key <official key>
 ```
 
-Each file becomes the `content` of a registry template of kind `workflow` (its `tags` and the file's `requires` go into the registry entry), released for its `version` and signed with the official key, so Sonara shows it as official and checks its checksum and signature before anyone uses it. Changing a template means bumping its `version`: the build refuses a changed file with an old version. Monitoring profiles and migration plans come in the same way, as templates of kind `collection_profile` and `migration_plan`; the files of cover designs, dashboards, reports and card designs already are whole templates (kinds `blend_artwork`, `insights_dashboard`, `insights_report` and `insights_card`), released and signed as they are.
+Each file becomes the `content` of a registry template of kind `workflow` (its `tags` and the file's `requires` go into the registry entry), released for its `version` and signed with the official key, so Sonara shows it as official and checks its checksum and signature before anyone uses it. Changing a template means bumping its `version`: the build refuses a changed file with an old version. Monitoring profiles and migration plans come in the same way, as templates of kind `collection_profile` and `migration_plan`; the files of cover designs, dashboards, reports, card designs and the Visualizer's presets, collections, timelines and overlays already are whole templates (kinds `blend_artwork`, `insights_dashboard`, `insights_report`, `insights_card`, `visualizer_preset`, `visualizer_collection`, `visualizer_timeline` and `visualizer_overlay`), released and signed as they are.
 
 You can also import a file directly: Flow → Import in Sonara, or `POST /api/v1/flow/import`. Imported workflows never run before you review, publish and turn them on.
 

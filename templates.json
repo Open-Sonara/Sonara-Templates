@@ -759,6 +759,55 @@
         "playlists",
         "reports"
       ]
+    },
+    {
+      "file": "workflows/visualizer-collection-for-a-playlist.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.visualizer-collection-for-a-playlist",
+      "tags": [
+        "visualizer",
+        "playlists"
+      ]
+    },
+    {
+      "file": "workflows/visualizer-evening-on-the-tv.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.visualizer-evening-on-the-tv",
+      "tags": [
+        "visualizer",
+        "tv",
+        "evening"
+      ]
+    },
+    {
+      "file": "workflows/visualizer-lights-with-music.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.visualizer-lights-with-music",
+      "tags": [
+        "visualizer",
+        "lights"
+      ]
+    },
+    {
+      "file": "workflows/visualizer-metal-is-intense.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.visualizer-metal-is-intense",
+      "tags": [
+        "visualizer",
+        "genres"
+      ]
+    },
+    {
+      "file": "workflows/visualizer-nightcore-particles.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.visualizer-nightcore-particles",
+      "tags": [
+        "visualizer",
+        "nightcore"
+      ]
+    },
+    {
+      "file": "workflows/visualizer-failed-presets.sonara-flow.json",
+      "id": "io.github.open-sonara.flow.visualizer-failed-presets",
+      "tags": [
+        "visualizer",
+        "notifications"
+      ]
     }
   ],
   "profiles": [
@@ -1018,6 +1067,60 @@
         "insights",
         "cards",
         "dark"
+      ]
+    }
+  ],
+  "visuals": [
+    {
+      "file": "visuals/night-clock.json",
+      "id": "io.github.open-sonara.visual.night-clock",
+      "tags": [
+        "visualizer",
+        "calm",
+        "clock",
+        "tv"
+      ]
+    },
+    {
+      "file": "visuals/paper-garden.json",
+      "id": "io.github.open-sonara.visual.paper-garden",
+      "tags": [
+        "visualizer",
+        "calm",
+        "light",
+        "geometry"
+      ]
+    },
+    {
+      "file": "visuals/rain-on-the-window.json",
+      "id": "io.github.open-sonara.visual.rain-on-the-window",
+      "tags": [
+        "visualizer",
+        "calm",
+        "artwork",
+        "rain"
+      ]
+    }
+  ],
+  "visual_collections": [
+    {
+      "file": "visual-collections/calm-evening.json",
+      "id": "io.github.open-sonara.visuals.calm-evening",
+      "tags": [
+        "visualizer",
+        "calm",
+        "evening"
+      ]
+    }
+  ],
+  "overlays": [
+    {
+      "file": "overlays/lower-third.json",
+      "id": "io.github.open-sonara.overlay.lower-third",
+      "tags": [
+        "visualizer",
+        "overlay",
+        "streaming"
       ]
     }
   ]
